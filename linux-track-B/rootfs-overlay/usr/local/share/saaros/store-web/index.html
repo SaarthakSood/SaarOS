@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SaarOS Store (offline replica)</title>
+<style>
+:root{--bg:#0A0E13;--raise:#141C25;--tile:#1F2A36;--bd:#26313D;--acc:#E9A35B;--cy:#6ED5DE;--tx:#F2F0E9;--mu:#9AA6B3;--warn:#FFC86B;--ok:#5EEAD4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 "IBM Plex Sans",system-ui,sans-serif;display:flex;min-height:100vh}
+aside{width:210px;background:var(--raise);border-right:1px solid var(--bd);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:16px;margin:0 8px 14px;color:var(--acc)}aside button{display:flex;justify-content:space-between;width:100%;background:none;border:0;color:var(--mu);padding:8px 10px;border-radius:9px;font:inherit;cursor:pointer;text-align:left}
+aside button.on{background:#e9a35b22;color:var(--tx);font-weight:600}aside button:hover{background:var(--tile)}aside hr{border:0;border-top:1px solid var(--bd);margin:8px 4px}
+main{flex:1;padding:20px 24px;max-width:900px;min-width:0}header{display:flex;gap:12px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+h2{margin:0;font-size:24px}small,.mu{color:var(--mu)}input{background:var(--raise);border:1px solid var(--bd);color:var(--tx);padding:9px 12px;border-radius:9px;width:240px;font:inherit}input:focus{outline:2px solid var(--acc)}
+.row{display:flex;gap:14px;align-items:center;background:var(--raise);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}.row:hover{background:#192431}
+.ic{flex:none;width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:20px;color:#12121a}.ic.big{width:64px;height:64px;font-size:28px;border-radius:14px}
+.tx{flex:1;min-width:0}.tx b,.tx span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tx span{color:var(--mu);font-size:13px}
+.btn{border:0;border-radius:9px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;min-width:92px;background:var(--acc);color:#1b1206}.btn.sec{background:var(--tile);color:var(--tx)}.btn.rm{background:none;border:1px solid var(--bd);color:var(--mu)}.btn.rm:hover{color:#FF5D73;border-color:#FF5D73}.btn:disabled{opacity:.6}
+.back{background:var(--tile);color:var(--tx);border:0;border-radius:9px;padding:6px 14px;cursor:pointer;font:inherit;margin-bottom:16px}
+.top{display:flex;gap:16px;align-items:center;margin-bottom:14px}.top h2{font-size:26px}.acts{display:flex;gap:10px;margin:16px 0}
+ul{list-style:none;padding:0}li{padding:4px 0}li:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:10px}li.w:before{background:var(--warn)}
+.note{margin-top:22px;color:var(--mu);font-size:13px;border-top:1px solid var(--bd);padding-top:10px}
+@media(max-width:640px){body{flex-direction:column}aside{width:100%;height:auto;position:static;display:flex;overflow:auto;gap:4px}aside h1,aside hr{display:none}aside button{white-space:nowrap;width:auto;gap:8px}main{padding:14px}input{width:100%}}
+</style></head><body>
+<aside id="side"></aside><main id="main"></main>
+<script id="d" type="text/plain">net.ankiweb.Anki	Anki	Education	Spaced-repetition flashcards that make long-term memory practical.	24.11.1	92	Anki	AGPL-3.0	https://apps.ankiweb.net	--filesystem=home,--share=network
+org.ardour.Ardour	Ardour	Audio	A full digital audio workstation for recording, mixing and mastering.	8.6	124	Ardour Community	GPL-2.0	https://ardour.org	--filesystem=host,--socket=pulseaudio,--device=all
+org.audacityteam.Audacity	Audacity	Audio	Multi-track audio recording and editing, from podcasts to quick clean-ups.	3.7.1	78	Audacity Team	GPL-2.0	https://www.audacityteam.org	--filesystem=home,--socket=pulseaudio
+com.bitwarden.desktop	Bitwarden	Security	Open-source password manager with sync, sharing and a built-in generator.	2026.10.1	96	Bitwarden Inc.	GPL-3.0	https://bitwarden.com	--share=network,--filesystem=home
+org.blender.Blender	Blender	Graphics	Free and open 3D creation suite for modelling, animation, rendering and video editing.	4.2.3	312	Blender Foundation	GPL-3.0	https://www.blender.org	--filesystem=home,--device=dri,--share=ipc
+com.usebottles.bottles	Bottles	Utilities	Run Windows software in tidy, isolated environments without the guesswork.	51.15	96	Bottles Team	GPL-3.0	https://usebottles.com	--filesystem=host,--device=all,--share=network
+im.riot.Riot	Element	Internet	A Matrix chat client for encrypted team and community rooms.	1.11.81	152	Element	AGPL-3.0	https://element.io	--share=network,--socket=pulseaudio
+org.mozilla.firefox	Firefox	Internet	A fast, independent browser with strong tracking protection by default.	132.0.2	88	Mozilla	MPL-2.0	https://www.mozilla.org/firefox	--share=network,--socket=pulseaudio,--device=dri
+com.github.tchx84.Flatseal	Flatseal	Utilities	See and change exactly what every Flatpak app is allowed to touch.	2.2.0	24	Martin Abente Lahaye	GPL-3.0	https://github.com/tchx84/Flatseal	--filesystem=host,--share=network
+org.freecad.FreeCAD	FreeCAD	Graphics	Parametric 3D CAD for mechanical design, product modelling and architecture.	1.0.0	420	FreeCAD Community	LGPL-2.1	https://www.freecad.org	--filesystem=home,--device=dri
+org.gimp.GIMP	GIMP	Graphics	The long-standing free image editor for retouching, compositing and graphic design.	2.10.38	148	GIMP Team	GPL-3.0	https://www.gimp.org	--filesystem=home,--share=ipc
+org.godotengine.Godot	Godot	Development	An open game engine for 2D and 3D projects, from prototype to release.	4.3.0	148	Godot Engine	MIT	https://godotengine.org	--filesystem=home,--device=dri
+fr.handbrake.ghb	HandBrake	Video	Turn any video into a smaller, compatible file with sensible presets.	1.8.2	68	HandBrake Team	GPL-2.0	https://handbrake.fr	--filesystem=home
+org.inkscape.Inkscape	Inkscape	Graphics	Precise vector drawing for logos, diagrams, icons and print-ready artwork.	1.3.2	132	Inkscape Project	GPL-3.0	https://inkscape.org	--filesystem=home,--share=ipc
+net.cozic.joplin_desktop	Joplin	Productivity	Encrypted, syncable notes with Markdown and a web clipper.	3.1.24	88	Joplin	MIT	https://joplinapp.org	--filesystem=home,--share=network
+org.kde.kdenlive	Kdenlive	Video	A multi-track video editor with a timeline that stays out of your way.	24.08.3	268	KDE	GPL-2.0	https://kdenlive.org	--filesystem=home,--device=dri
+org.kicad.KiCad	KiCad	Development	Professional schematic capture and PCB layout for electronics design.	8.0.6	680	KiCad Project	GPL-3.0	https://www.kicad.org	--filesystem=home,--device=dri
+org.kde.krita	Krita	Graphics	A professional painting studio with brush engines built for illustrators and concept artists.	5.2.6	196	Krita Foundation	GPL-3.0	https://krita.org	--filesystem=home,--device=dri
+org.lmms.LMMS	LMMS	Audio	Make beats and melodies with a pattern-based sequencer and built-in synths.	1.2.2	96	LMMS Project	GPL-2.0	https://lmms.io	--filesystem=home,--socket=pulseaudio
+org.libreoffice.LibreOffice	LibreOffice	Productivity	A complete office suite for documents, spreadsheets and presentations.	24.8.4	412	The Document Foundation	MPL-2.0	https://www.libreoffice.org	--filesystem=home,--share=ipc
+net.lutris.Lutris	Lutris	Games	One launcher for games from every store and emulator you own.	0.5.18	112	Lutris Team	GPL-3.0	https://lutris.net	--filesystem=host,--device=all,--share=network
+io.neovim.nvim	Neovim	Development	A modern take on Vim with Lua configuration and built-in LSP.	0.10.2	42	Neovim Project	Apache-2.0	https://neovim.io	--filesystem=host,--share=network
+com.obsproject.Studio	OBS Studio	Video	Record and live stream your desktop with scenes, sources and studio-grade controls.	30.2.3	210	OBS Project	GPL-2.0	https://obsproject.com	--share=ipc,--device=all,--socket=pulseaudio
+md.obsidian.Obsidian	Obsidian	Productivity	Local-first notes that link together into a knowledge base you actually own.	1.7.7	96	Dynalist Inc.	Proprietary	https://obsidian.md	--filesystem=home,--share=network
+org.kde.okular	Okular	Productivity	A fast PDF and document reader with annotation that saves.	24.08.3	68	KDE	GPL-2.0	https://okular.kde.org	--filesystem=home
+org.libretro.RetroArch	RetroArch	Games	A single frontend for dozens of classic console emulators.	1.19.1	210	Libretro	GPL-3.0	https://www.retroarch.com	--filesystem=host,--device=all
+org.shotcut.Shotcut	Shotcut	Video	A straightforward editor for quick cuts, captions and social-ready exports.	24.11.17	158	Meltytech	GPL-3.0	https://www.shotcut.org	--filesystem=home,--device=dri
+org.signal.Signal	Signal	Internet	Private messaging and calls with end-to-end encryption everywhere.	7.36.0	124	Signal Foundation	GPL-3.0	https://signal.org	--share=network,--socket=pulseaudio,--device=all
+com.spotify.Client	Spotify	Audio	Stream your playlists and discover new music from the desktop client.	1.2.42	186	Spotify AB	Proprietary	https://www.spotify.com	--share=network,--socket=pulseaudio,--device=all
+com.valvesoftware.Steam	Steam	Games	Your library, friends and storefront, with Proton ready for Windows titles.	1.0.0.81	320	Valve Corporation	Proprietary	https://store.steampowered.com	--filesystem=host,--device=all,--share=network
+org.telegram.desktop	Telegram Desktop	Internet	Fast cloud messaging with channels, large files and multiple accounts.	5.6.3	84	Telegram FZ-LLC	GPL-3.0	https://desktop.telegram.org	--share=network,--socket=pulseaudio,--device=all
+org.mozilla.Thunderbird	Thunderbird	Internet	Email, calendar and contacts in one desktop client that respects your data.	128.4.2	96	MZLA Technologies	MPL-2.0	https://www.thunderbird.net	--share=network,--filesystem=home
+com.github.teejeezy.Timeshift	Timeshift	Utilities	System snapshots you can roll back to after a bad update.	24.06.3	42	Timeshift Team	GPL-3.0	https://github.com/linuxmint/timeshift	--filesystem=host
+org.videolan.VLC	VLC	Video	Plays everything. Network streams, subtitles, audio sync and casting included.	3.0.21	92	VideoLAN	GPL-2.0	https://www.videolan.org	--filesystem=host,--socket=pulseaudio,--share=network
+com.visualstudio.code	Visual Studio Code	Development	A fast editor with debugging, Git and an enormous extension library.	1.95.3	132	Microsoft	Proprietary	https://code.visualstudio.com	--filesystem=host,--share=network,--socket=pulseaudio
+dev.zed.Zed	Zed	Development	A GPU-accelerated editor built for speed and live collaboration.	0.163.2	118	Zed Industries	GPL-3.0	https://zed.dev	--filesystem=host,--share=network,--device=dri
+com.calibre_ebook.calibre	calibre	Education	An ebook library that converts, edits and syncs to any reader.	7.21.0	186	Kovid Goyal	GPL-3.0	https://calibre-ebook.com	--filesystem=host,--share=network
+org.darktable.Darktable	darktable	Graphics	Non-destructive RAW photo workflow and darkroom for serious photographers.	4.8.1	118	darktable Team	GPL-3.0	https://www.darktable.org	--filesystem=host,--device=all
+org.qbittorrent.qBittorrent	qBittorrent	Internet	A clean, ad-free BitTorrent client with search and scheduling.	4.6.7	48	qBittorrent Project	GPL-2.0	https://www.qbittorrent.org	--filesystem=host,--share=network</script>
+<script>
+const A=document.getElementById("d").textContent.split("\n").map(l=>{const c=l.split("\t"),n=k=>c[k]&&c[k]!=="-"?c[k]:"";return{id:c[0],name:c[1],cat:c[2],desc:n(3),ver:n(4),mb:n(5),dev:n(6),lic:n(7),home:n(8),perms:n(9)?c[9].split(","):[]}});
+const PW={"--share=network":["Can use the network",0],"--filesystem=home":["Can read and write your home folder",1],"--filesystem=host":["Can read and write all files on the system",1],"--device=all":["Can use all devices (camera, microphone, USB)",1],"--device=dri":["Graphics acceleration",0],"--socket=pulseaudio":["Can play and record sound",0],"--share=ipc":["Shares memory with other apps",0]};
+const PAL=["#7BB4FF","#5EEAD4","#FFC86B","#FF7A9A","#B89CFF","#8EE08A"];
+const cats=[...new Set(A.map(a=>a.cat))].sort();let sel="Discover",q="",open=null,inst={};
+try{inst=JSON.parse(localStorage.getItem("saaros.store.v1")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("saaros.store.v1",JSON.stringify(inst))}catch(e){}};
+const col=n=>{let h=5381;for(const c of n)h=(h*33+c.charCodeAt(0))>>>0;return PAL[h%6]};
+function el(t,p,...k){const e=document.createElement(t);Object.assign(e,p||{});for(const x of k)e.append(x);return e}
+function icon(a,big){return el("div",{className:"ic"+(big?" big":""),textContent:a.name[0],style:"background:"+col(a.name)})}
+function act(a){const b=el("button",{className:"btn"+(inst[a.id]?" sec":""),textContent:inst[a.id]?"Open":"Install"});
+ b.onclick=e=>{e.stopPropagation();if(inst[a.id]){alert("Preview only: nothing is installed or launched by this web replica.\nOn SaarOS this button starts the app.");return}
+  b.disabled=true;b.textContent="Installing...";setTimeout(()=>{inst[a.id]=1;save();render()},900)};return b}
+function render(){const s=document.getElementById("side"),m=document.getElementById("main");s.replaceChildren(el("h1",{textContent:"SaarOS Store"}));
+ const items=[["Discover",A.length],["Installed",A.filter(a=>inst[a.id]).length],"-",...cats.map(c=>[c,A.filter(a=>a.cat===c).length])];
+ for(const it of items){if(it==="-"){s.append(el("hr"));continue}const b=el("button",{className:sel===it[0]?"on":""},el("span",{textContent:it[0]}),el("span",{className:"mu",textContent:it[1]}));b.onclick=()=>{sel=it[0];open=null;render()};s.append(b)}
+ m.replaceChildren();
+ if(open){const a=open;m.append(el("button",{className:"back",textContent:"< Back",onclick:()=>{open=null;render()}}),
+  el("div",{className:"top"},icon(a,1),el("div",{},el("h2",{textContent:a.name}),el("div",{className:"mu",textContent:[a.dev||"Developer not listed",a.ver&&"v"+a.ver].filter(Boolean).join("  -  ")}))),el("p",{textContent:a.desc}));
+  const ac=el("div",{className:"acts"},act(a));if(inst[a.id])ac.append(el("button",{className:"btn rm",textContent:"Remove",onclick:()=>{delete inst[a.id];save();render()}}));m.append(ac,
+  el("div",{className:"mu",textContent:[a.mb&&"Download about "+a.mb+" MB","Licence "+(a.lic||"not listed"),a.cat].filter(Boolean).join("   -   ")}),el("h3",{textContent:"Permissions"}));
+  const ul=el("ul");if(!a.perms.length)ul.append(el("li",{textContent:"No permissions listed in the catalogue."}));
+  for(const p of a.perms){const w=PW[p]||[p,0];ul.append(el("li",{className:w[1]?"w":"",textContent:w[0]}))}m.append(ul);
+  if(a.home)m.append(el("div",{className:"mu",textContent:a.home}));
+  m.append(el("div",{className:"note",textContent:"Permissions, version and size are catalogue data and are not verified against Flathub. Install here only changes this page's saved state."}));return}
+ const list=A.filter(a=>(sel==="Discover"||(sel==="Installed"?inst[a.id]:a.cat===sel))&&(a.name+" "+a.desc).toLowerCase().includes(q.toLowerCase()));
+ const inp=el("input",{placeholder:"Search apps",value:q,type:"search"});inp.oninput=()=>{q=inp.value;const p=inp.selectionStart;render();const n=document.querySelector("input");n.focus();n.setSelectionRange(p,p)};
+ m.append(el("header",{},el("div",{},el("h2",{textContent:sel}),el("small",{textContent:list.length+" app"+(list.length===1?"":"s")})),inp));
+ if(!list.length)m.append(el("p",{className:"mu",textContent:q?"No apps match your search.":sel==="Installed"?"Nothing installed yet. Open Discover and choose Install.":"No apps here."}));
+ for(const a of list){const r=el("div",{className:"row"},icon(a),el("div",{className:"tx"},el("b",{textContent:a.name}),el("span",{textContent:a.cat+"  -  "+a.desc})),act(a));r.onclick=()=>{open=a;render()};m.append(r)}}
+render();
+</script></body></html>

@@ -1,0 +1,31 @@
+#!/bin/bash
+# Boot-time check of the SaarOS-owned parts of the image against what was recorded when the image was built.
+# Covers (roots listed in manifest.roots): file contents (sha256), unexpected NEW files, symlinks (target changes, additions, removals),
+# and directories (removed or added, including empty ones). Reports only: logs to the journal, writes /run/saaros-integrity-FAILED, exit 1.
+# Limits: the checker and the manifests live in the same filesystem, so root-level malware can edit both (see SECURITY_MODEL.md).
+D=usr/local/share/saaros; ROOT=${SAAROS_ROOT:-/}; FLAG=${SAAROS_FLAG:-/run/saaros-integrity-FAILED}
+M=${SAAROS_MANIFEST:-$D/manifest.sha256}                      # relative to ROOT
+cd "$ROOT" || exit 2
+fail() { echo "saaros-integrity: MISMATCH" >&2; printf '%s\n' "$1" >&2; printf '%s\n' "$1" > "$FLAG"; exit 1; }
+[ -f "$M" ] || fail "manifest missing"
+problems=""
+add() { problems="$problems$1"$'\n'; }
+if [ -f "$D/manifest.roots" ]; then
+  roots=$(cat "$D/manifest.roots")
+  [ -f "$D/manifest.links" ] && [ -f "$D/manifest.dirs" ] || fail "link/dir manifest missing"
+  # files: unexpected extra (self and the manifests are excluded)
+  now_files=$(find $roots -type f 2>/dev/null | grep -v -e "^$D/manifest\." -e '^usr/local/sbin/saaros-integrity$' | sort)
+  while IFS= read -r f; do [ -n "$f" ] && add "UNEXPECTED FILE: $f"; done < <(comm -13 <(awk '{print $2}' "$M" | sort) <(printf '%s\n' "$now_files"))
+  # symlinks: changed target, new, removed
+  while IFS= read -r l; do [ -n "$l" ] && add "SYMLINK CHANGED/NEW: $l"; done < <(comm -13 "$D/manifest.links" <(find $roots -type l -printf '%p -> %l\n' 2>/dev/null | sort))
+  while IFS= read -r l; do [ -n "$l" ] && add "SYMLINK REMOVED/CHANGED (was): $l"; done < <(comm -23 "$D/manifest.links" <(find $roots -type l -printf '%p -> %l\n' 2>/dev/null | sort))
+  # directories (also catches removed empty directories)
+  while IFS= read -r d; do [ -n "$d" ] && add "DIRECTORY MISSING: $d"; done < <(comm -23 "$D/manifest.dirs" <(find $roots -type d 2>/dev/null | sort))
+  while IFS= read -r d; do [ -n "$d" ] && add "UNEXPECTED DIRECTORY: $d"; done < <(comm -13 "$D/manifest.dirs" <(find $roots -type d 2>/dev/null | sort))
+else
+  now_files=$(find usr/local/bin usr/local/sbin etc/systemd/system -type f 2>/dev/null | grep -v '/saaros-integrity$' | sort)
+  while IFS= read -r f; do [ -n "$f" ] && add "UNEXPECTED FILE: $f"; done < <(comm -13 <(awk '{print $2}' "$M" | sort) <(printf '%s\n' "$now_files"))
+fi
+out=$(sha256sum -c --quiet "$M" 2>&1) || add "$out"
+[ -z "$problems" ] || fail "${problems%$'\n'}"
+echo "saaros-integrity: OK ($(wc -l < "$M") files, $(wc -l < "$D/manifest.links" 2>/dev/null || echo 0) links, $(wc -l < "$D/manifest.dirs" 2>/dev/null || echo 0) dirs)"; rm -f "$FLAG"; exit 0

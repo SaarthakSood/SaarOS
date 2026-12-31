@@ -1,0 +1,15 @@
+#!/bin/bash
+# Connect to Wi-Fi (until the desktop has a Wi-Fi dialog). Run from the tty2 shell:  saaros-wifi   or   saaros-wifi "My SSID"
+# Needs root (iwctl talks to the iwd daemon). Passwords are kept by iwd in RAM only (live system).
+[ "$(id -u)" = 0 ] || { echo "run as root (Ctrl+Alt+F2)"; exit 1; }
+rfkill unblock wifi 2>/dev/null
+dev=$(iwctl device list 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '$2 ~ /^(wl|wlan)/ {print $2; exit}')
+[ -n "$dev" ] || { echo "no Wi-Fi adapter found (check: lspci -k | grep -A3 -i network ; dmesg | grep -i firmware)"; exit 1; }
+ssid=$1
+if [ -z "$ssid" ]; then
+  iwctl station "$dev" scan; sleep 3; iwctl station "$dev" get-networks
+  read -rp "SSID: " ssid
+fi
+read -rsp "Password (empty for open network): " pw; echo
+if [ -n "$pw" ]; then iwctl --passphrase "$pw" station "$dev" connect "$ssid"; else iwctl station "$dev" connect "$ssid"; fi
+sleep 3; iwctl station "$dev" show | sed 's/\x1b\[[0-9;]*m//g' | grep -E "State|Connected network"

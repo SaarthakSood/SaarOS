@@ -1,0 +1,30 @@
+SaarOS v0.8.13 (x86_64)
+[boot] GDT ok
+[boot] linux compat: SYSCALL entry + SSE enabled
+[boot] IDT + PIC ok
+[boot] PMM ok: 261628 KiB usable
+[boot] heap ok: 4096 KiB
+[boot] long mode ok (4-level paging, 4 GiB identity map)
+[boot] kernel stack guard page installed
+[boot] vmm ok (4 KiB pages, demand paging at 0x8000000000)
+[boot] PIT @ 100 Hz
+[boot] keyboard ok
+[boot] mouse ok
+[boot] disk: 256 KiB, filesystem SaarFS ok
+[boot] pci: 6 device(s)
+Type 'help' for commands.
+SaarOS> fsck
+fsck: 9 entries (6 files, 3 folders): bad names 0, duplicates 0, orphans 0, bad extents 0, overlaps 0 -> clean
+SaarOS> cat notes.txt
+hello from v8.11
+SaarOS> ls
+  Documents    0 bytes
+  Documents/Work    0 bytes
+  Pics    0 bytes
+  Documents/Work/report.xlsx    3000 bytes
+  Documents/big.bin    9000 bytes
+  notes.txt    16 bytes
+  empty    0 bytes
+  payload.exe    7 bytes
+  settings.cfg    1 bytes
+SaarOS> 

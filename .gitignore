@@ -1,0 +1,10 @@
+build/
+target/
+*.o
+*.iso
+*.img
+*.zip
+linux-track-B/hosted/saaros-*
+!linux-track-B/hosted/saaros-*.*
+!kernel-track-A/tests/golden/*
+!kernel-track-A/evidence/*.zip

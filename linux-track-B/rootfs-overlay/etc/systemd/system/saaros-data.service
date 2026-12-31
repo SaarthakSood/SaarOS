@@ -1,0 +1,12 @@
+[Unit]
+Description=SaarOS persistent data volume (optional, label SAAROSDATA)
+DefaultDependencies=no
+After=local-fs.target systemd-udev-settle.service
+Before=saaros-desktop.service saaros-pkg.socket
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/saaros-data
+# any problem falls back to RAM and the desktop still starts
+SuccessExitStatus=0 1

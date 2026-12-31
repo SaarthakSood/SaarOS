@@ -1,0 +1,13 @@
+#!/bin/bash
+# desktop -> (Office request) -> LibreOffice kiosk -> desktop. Any other desktop exit is passed to systemd (Restart=always).
+mkdir -p /run/saaros
+while true; do
+  rm -f /run/saaros/launch
+  /usr/local/bin/saaros-desktop; rc=$?
+  if [ -f /run/saaros/launch ]; then
+    what=$(head -n1 /run/saaros/launch); rm -f /run/saaros/launch
+    case "$what" in office) /usr/local/bin/saaros-run-office ;; brave) /usr/local/bin/saaros-run-brave ;; esac
+    continue
+  fi
+  exit $rc
+done

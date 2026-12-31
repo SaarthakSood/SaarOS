@@ -1,0 +1,13 @@
+[Unit]
+Description=SaarOS app store helper (one request)
+After=network-online.target
+
+[Service]
+# Root, but only installs/removes apps listed in /usr/local/share/saaros/store.tsv, from the flathub remote, with a fixed flatpak command line.
+ExecStart=/usr/local/sbin/saaros-pkg
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictSUIDSGID=yes

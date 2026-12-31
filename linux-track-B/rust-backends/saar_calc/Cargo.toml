@@ -1,0 +1,12 @@
+[package]
+name = "saar_calc"
+version = "0.1.0"
+edition = "2021"
+description = "SaarOS calculator backend (no_std + alloc capable)"
+
+[features]
+default = ["std"]
+std = []
+
+[dependencies]
+libm = "0.2"

@@ -1,0 +1,121 @@
+name: HexoShield Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "desktop-v*"
+    branches: [main]
+    paths:
+      - "HexoShield/**"
+      - "installer/windows/**"
+      - ".github/workflows/windows-installer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-installer:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run desktop tests
+        env:
+          PYTHONPATH: HexoShield/prototype_app
+        run: python -m unittest discover -s HexoShield/prototype_app/tests -v
+      - name: Build the desktop application
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          pyinstaller --noconfirm --clean --onedir --windowed --name HexoShield --paths HexoShield/prototype_app/app HexoShield/prototype_app/app/hexoshield.py
+          if (-not (Test-Path "dist/HexoShield/HexoShield.exe" -PathType Leaf)) { throw "PyInstaller did not produce HexoShield.exe" }
+      - name: Download and verify official ClamAV
+        shell: pwsh
+        run: |
+          $version = "1.5.5"
+          $archiveName = "clamav-$version.win.x64.zip"
+          $url = "https://github.com/Cisco-Talos/clamav/releases/download/clamav-$version/$archiveName"
+          $expectedSha256 = "90169f5e551010bfbd0208b50d9b2fa8988ef396cccbd46b0cc8cae03e22a4a4"
+          $archive = Join-Path $env:RUNNER_TEMP $archiveName
+          $extract = Join-Path $env:RUNNER_TEMP "clamav-extract"
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $actualSha256 = (Get-FileHash -Path $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualSha256 -ne $expectedSha256) { throw "ClamAV archive SHA-256 mismatch." }
+          Expand-Archive -Path $archive -DestinationPath $extract -Force
+          $destination = Join-Path (Resolve-Path "dist/HexoShield").Path "clamav"
+          New-Item -ItemType Directory -Path $destination -Force | Out-Null
+          Get-ChildItem -Path $extract -Force | ForEach-Object {
+            Copy-Item -Path $_.FullName -Destination $destination -Recurse -Force
+          }
+          $scanner = Get-ChildItem -Path $destination -Filter "clamscan.exe" -File -Recurse | Select-Object -First 1
+          if (-not $scanner) { throw "Verified ClamAV package does not contain clamscan.exe." }
+          & $scanner.FullName --version
+          if ($LASTEXITCODE -ne 0) { throw "Bundled ClamAV failed its startup check." }
+      - name: Include ClamAV licence notice
+        shell: pwsh
+        run: Copy-Item "HexoShield/prototype_app/CLAMAV-NOTICE.txt" "dist/HexoShield/CLAMAV-NOTICE.txt"
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $compiler)) { throw "Inno Setup compiler was not installed." }
+          & $compiler "installer/windows/HexoShield.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
+          if (-not (Test-Path "dist/HexoShield-Setup.exe" -PathType Leaf)) { throw "Installer output is missing." }
+      - name: Install and uninstall smoke test
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "dist/HexoShield-Setup.exe").Path
+          $installDir = Join-Path $env:RUNNER_TEMP "HexoShield-Installer-Smoke"
+          $installArgs = @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/DIR=$installDir")
+          $process = Start-Process -FilePath $installer -ArgumentList $installArgs -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Silent installer returned exit code $($process.ExitCode)." }
+          $app = Join-Path $installDir "HexoShield.exe"
+          $scanner = Get-ChildItem (Join-Path $installDir "clamav") -Filter "clamscan.exe" -File -Recurse | Select-Object -First 1
+          if (-not (Test-Path $app -PathType Leaf)) { throw "Installed GUI executable is missing." }
+          if (-not $scanner) { throw "Installed bundled ClamAV scanner is missing." }
+          & $scanner.FullName --version
+          if ($LASTEXITCODE -ne 0) { throw "Installed bundled scanner failed to start." }
+          $uninstaller = Join-Path $installDir "unins000.exe"
+          if (-not (Test-Path $uninstaller -PathType Leaf)) { throw "Uninstaller was not registered in the install directory." }
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "Uninstaller returned exit code $($remove.ExitCode)." }
+          if (Test-Path $installDir) { throw "Uninstall left the installation directory behind." }
+          Write-Host "PASS: clean install, bundled scanner launch, and uninstall."
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: HexoShield-Windows-Installer
+          path: dist/HexoShield-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/desktop-v')
+    needs: build-installer
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download installer artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: HexoShield-Windows-Installer
+          path: release-assets
+      - name: Publish installer on the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" release-assets/HexoShield-Setup.exe --clobber
+          else
+            gh release create "$TAG_NAME" release-assets/HexoShield-Setup.exe --title "HexoShield $TAG_NAME" --notes "Windows x64 installer. Installs HexoShield and its checksum-verified bundled ClamAV engine. Signature databases are downloaded and verified on first user update."
+          fi

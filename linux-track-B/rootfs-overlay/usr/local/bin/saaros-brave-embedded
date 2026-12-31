@@ -1,0 +1,11 @@
+#!/bin/bash
+# Brave as a normal window of the SaarOS desktop (Wayland client of the desktop's built-in compositor). Started by saaros-desktop (dock "Brave").
+# Browser data lives in RAM (/tmp): closing/rebooting forgets history, cookies and passwords (live system, nothing is written to disks).
+# Brave's own sandbox stays ON. Never add --no-sandbox: if the sandbox cannot start, Brave must refuse to run (see SECURITY_MODEL.md).
+export HOME=/tmp/saaros-home XDG_CONFIG_HOME=/tmp/saaros-home/.config XDG_CACHE_HOME=/tmp/saaros-home/.cache
+mkdir -p "$HOME"
+B=$(command -v brave-browser || true)
+[ -x "$B" ] || { echo "brave-browser not installed" >/tmp/saaros-brave.log; exit 1; }
+# software rendering: the desktop's compositor takes shared-memory buffers only (no GPU buffers)
+exec "$B" --ozone-platform=wayland --disable-gpu --user-data-dir=/tmp/saaros-brave --password-store=basic \
+     --no-first-run --no-default-browser-check "$@" >/tmp/saaros-brave.log 2>&1

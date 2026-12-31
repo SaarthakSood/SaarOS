@@ -1,0 +1,18 @@
+SaarOS v0.8.13 (x86_64)
+[boot] GDT ok
+[boot] linux compat: SYSCALL entry + SSE enabled
+[boot] IDT + PIC ok
+[boot] PMM ok: 130556 KiB usable
+[boot] heap ok: 4096 KiB
+[boot] long mode ok (4-level paging, 4 GiB identity map)
+[boot] kernel stack guard page installed
+[boot] vmm ok (4 KiB pages, demand paging at 0x8000000000)
+[boot] PIT @ 100 Hz
+[boot] keyboard ok
+[boot] mouse ok
+[boot] disk: 4096 KiB, filesystem none ('format yes' to create)
+[boot] pci: 6 device(s)
+Type 'help' for commands.
+SaarOS> format yes
+formatted.
+SaarOS> gui

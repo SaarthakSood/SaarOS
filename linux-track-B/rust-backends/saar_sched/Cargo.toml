@@ -1,0 +1,8 @@
+[package]
+name = "saar_sched"
+version = "0.1.0"
+edition = "2021"
+description = "SaarOS fair scheduler policy (virtual runtime + nice weights). no_std, no alloc, no panics."
+
+[features]
+default = []

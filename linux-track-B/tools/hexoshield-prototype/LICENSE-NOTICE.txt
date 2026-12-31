@@ -1,0 +1,7 @@
+HexoShield prototype source code: original project files in this archive.
+No ClamAV source code, executable, or virus database is included.
+
+ClamAV is a separate third-party project distributed under GPLv2.
+See https://github.com/Cisco-Talos/clamav and its COPYING.txt for the
+authoritative licence text and notices. This prototype launches the
+separately installed clamscan executable as a child process.

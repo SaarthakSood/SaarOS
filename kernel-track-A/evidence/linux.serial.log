@@ -1,0 +1,43 @@
+SaarOS v0.8.13 (x86_64)
+[boot] GDT ok
+[boot] linux compat: SYSCALL entry + SSE enabled
+[boot] IDT + PIC ok
+[boot] PMM ok: 261628 KiB usable
+[boot] heap ok: 4096 KiB
+[boot] long mode ok (4-level paging, 4 GiB identity map)
+[boot] kernel stack guard page installed
+[boot] vmm ok (4 KiB pages, demand paging at 0x8000000000)
+[boot] PIT @ 100 Hz
+[boot] keyboard ok
+[boot] mouse ok
+[boot] disk: 16384 KiB, filesystem none ('format yes' to create)
+[boot] pci: 6 device(s)
+Type 'help' for commands.
+SaarOS> linux lxhello
+hello from musl on SaarOS: argc=1 argv0=lxhello
+[linux] unimplemented syscall 9999 (?) -> ENOSYS
+lx OK
+[linux] process table empty, free frames 61793 -> 61793 (no leak)
+[kernel] 'lxhello' exited with code 42
+SaarOS> linux lxsegv
+about to crash
+[kernel] user process killed: Page fault (int 14, err 7) at rip=0x000000000080016e
+         faulting address 0x0000000000000000
+[linux] process table empty, free frames 61793 -> 61793 (no leak)
+[kernel] 'lxsegv' was killed by exception 14
+SaarOS> linux lxabort
+calling abort
+[linux] killed itself with signal 6
+[linux] process table empty, free frames 61793 -> 61793 (no leak)
+[kernel] 'lxabort' exited with code 134
+SaarOS> lxsys
+linux syscalls served: 6 | distinct unimplemented numbers hit: 0
+SaarOS> linux nosuchfile
+linux: nosuchfile: cannot read the file
+SaarOS> run hello
+Hello from user mode (ring 3)!
+  tick 1
+  tick 2
+  tick 3
+[kernel] 'hello' exited with code 7
+SaarOS> 

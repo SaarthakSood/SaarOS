@@ -1,0 +1,12 @@
+#!/bin/bash
+# Fallback: Brave full screen on the cage kiosk compositor (used if the embedded Wayland window could not start).
+export XDG_RUNTIME_DIR=/run/saaros/xdg; mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+export LIBSEAT_BACKEND=builtin WLR_LIBINPUT_NO_DEVICES=1 WLR_NO_HARDWARE_CURSORS=1
+export HOME=/tmp/saaros-home XDG_CONFIG_HOME=/tmp/saaros-home/.config XDG_CACHE_HOME=/tmp/saaros-home/.cache
+mkdir -p "$HOME"
+B=$(command -v brave-browser) || { echo "brave-browser not installed" >/tmp/saaros-brave.log; exit 0; }
+BR="$B --ozone-platform=wayland --disable-gpu --user-data-dir=/tmp/saaros-brave --password-store=basic --no-first-run --no-default-browser-check"
+t0=$(date +%s)
+cage -s -- $BR "$@" >/tmp/saaros-brave.log 2>&1; rc=$?
+if [ $rc -ne 0 ] && [ $(( $(date +%s) - t0 )) -lt 8 ]; then WLR_RENDERER=pixman cage -s -- $BR "$@" >>/tmp/saaros-brave.log 2>&1; fi
+exit 0

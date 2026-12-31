@@ -1,0 +1,21 @@
+SaarOS v0.8.13 (x86_64)
+[boot] GDT ok
+[boot] linux compat: SYSCALL entry + SSE enabled
+[boot] IDT + PIC ok
+[boot] PMM ok: 261628 KiB usable
+[boot] heap ok: 4096 KiB
+[boot] long mode ok (4-level paging, 4 GiB identity map)
+[boot] kernel stack guard page installed
+[boot] vmm ok (4 KiB pages, demand paging at 0x8000000000)
+[boot] PIT @ 100 Hz
+[boot] keyboard ok
+[boot] mouse ok
+[boot] no disk
+[boot] pci: 6 device(s)
+[crashtest] pf
+
+*** CPU EXCEPTION: Page fault (int 14, err 2) rip=0x000000000010f105 ***
+    faulting address (cr2) = 0x0000000200000000
+    rax=0x0000000200000000 rbx=0x0000000000009500 rcx=0x00000000000004b0 rdx=0x0000000000000000
+    rsi=0x000000000012a958 rdi=0x000000000067cfda rbp=0x000000002badb002 rsp=0x000000000067cfd0
+System halted.

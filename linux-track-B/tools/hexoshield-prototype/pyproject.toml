@@ -1,0 +1,12 @@
+[project]
+name = "hexoshield-desktop"
+version = "0.4.0"
+description = "HexoShield desktop UI for ClamAV scanning and local quarantine"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+build = ["pyinstaller>=6.0,<7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

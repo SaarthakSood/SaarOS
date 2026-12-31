@@ -1,0 +1,17 @@
+[Unit]
+Description=SaarOS read-only mount helper (one request)
+
+[Service]
+# Runs as root but can only do what /usr/local/sbin/saaros-romount allows: mount a validated partition READ-ONLY, or unmount it.
+# No ProtectSystem/PrivateMounts/PrivateTmp here on purpose: the mount has to be visible to the desktop.
+ExecStart=/usr/local/sbin/saaros-romount
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+TimeoutStartSec=60
+NoNewPrivileges=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_DAC_OVERRIDE
+MemoryDenyWriteExecute=yes
+LockPersonality=yes

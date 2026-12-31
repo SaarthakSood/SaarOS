@@ -1,0 +1,121 @@
+name: HexoShield Desktop Packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "desktop-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            artifact: HexoShield-Linux-Portable
+          - os: windows-latest
+            artifact: HexoShield-Windows-Portable
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Linux Tk prerequisite
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk
+      - name: Install build tools
+        run: python -m pip install --upgrade pip pyinstaller
+      - name: Run desktop tests
+        env:
+          PYTHONPATH: HexoShield/prototype_app
+        run: python -m unittest discover -s HexoShield/prototype_app/tests -v
+      - name: Build portable UI
+        run: pyinstaller --noconfirm --clean --onedir --windowed --name HexoShield --paths HexoShield/prototype_app/app HexoShield/prototype_app/app/hexoshield.py
+      - name: Bundle official ClamAV engine (Windows x64)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = "1.5.5"
+          $archiveName = "clamav-$version.win.x64.zip"
+          $url = "https://github.com/Cisco-Talos/clamav/releases/download/clamav-$version/$archiveName"
+          $expectedSha256 = "90169f5e551010bfbd0208b50d9b2fa8988ef396cccbd46b0cc8cae03e22a4a4"
+          $archive = Join-Path $env:RUNNER_TEMP $archiveName
+          $extract = Join-Path $env:RUNNER_TEMP "clamav-extract"
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $actualSha256 = (Get-FileHash -Path $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualSha256 -ne $expectedSha256) {
+            throw "ClamAV archive SHA-256 mismatch. Refusing to package an unverified engine."
+          }
+          Expand-Archive -Path $archive -DestinationPath $extract -Force
+          $destination = Join-Path (Resolve-Path "dist/HexoShield").Path "clamav"
+          New-Item -ItemType Directory -Path $destination -Force | Out-Null
+          Get-ChildItem -Path $extract -Force | ForEach-Object {
+            Copy-Item -Path $_.FullName -Destination $destination -Recurse -Force
+          }
+          $scanner = Get-ChildItem -Path $destination -Filter "clamscan.exe" -File -Recurse | Select-Object -First 1
+          if (-not $scanner) {
+            throw "Verified ClamAV archive did not contain clamscan.exe."
+          }
+          Write-Host "Bundled ClamAV scanner: $($scanner.FullName)"
+          $versionOutput = & $scanner.FullName --version 2>&1
+          if ($LASTEXITCODE -ne 0) {
+            throw "Bundled ClamAV scanner failed its --version smoke test: $versionOutput"
+          }
+          Write-Host $versionOutput
+      - name: Verify Windows desktop executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $app = "dist/HexoShield/HexoShield.exe"
+          if (-not (Test-Path $app -PathType Leaf)) {
+            throw "PyInstaller desktop executable is missing."
+          }
+          Write-Host "Desktop UI executable present: $app"
+      - name: Verify bundled ClamAV against live signature database (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $scanner = Get-ChildItem -Path "dist/HexoShield/clamav" -Filter "clamscan.exe" -File -Recurse | Select-Object -First 1
+          if (-not $scanner) { throw "Bundled clamscan.exe is missing." }
+          $env:PATH = $scanner.DirectoryName + [IO.Path]::PathSeparator + $env:PATH
+          & $scanner.FullName --version
+          if ($LASTEXITCODE -ne 0) { throw "Bundled ClamAV failed to start." }
+          $dbDir = Join-Path $env:RUNNER_TEMP "hexoshield-live-db"
+          New-Item -ItemType Directory -Path $dbDir -Force | Out-Null
+          $base = "https://github.com/SaarthakSood/hexosheild-db/releases/download/db"
+          foreach ($name in @("main.cvd", "daily.cvd", "bytecode.cvd")) {
+            Invoke-WebRequest -Uri "$base/$name" -OutFile (Join-Path $dbDir $name)
+          }
+          $cleanFile = Join-Path $env:RUNNER_TEMP "hexoshield-clean-smoke.txt"
+          Set-Content -Path $cleanFile -Value "" -NoNewline
+          & $scanner.FullName "--database=$dbDir" "--no-summary" $cleanFile
+          if ($LASTEXITCODE -ne 0) { throw "Bundled ClamAV could not load the live CVD database or scan a clean file." }
+          Write-Host "Bundled ClamAV loaded all live CVD files and scanned a clean file successfully."
+      - name: Add dependency notice
+        shell: bash
+        run: cp HexoShield/prototype_app/CLAMAV-NOTICE.txt dist/HexoShield/CLAMAV-NOTICE.txt
+      - name: Create Linux archive
+        if: runner.os == 'Linux'
+        run: |
+          cd dist
+          zip -r ../${{ matrix.artifact }}.zip HexoShield
+      - name: Create Windows archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/HexoShield -DestinationPath ${{ matrix.artifact }}.zip
+      - name: Upload portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}.zip
+          if-no-files-found: error

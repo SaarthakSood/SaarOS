@@ -1,0 +1,22 @@
+[package]
+name = "saaros_rust"
+version = "0.1.0"
+edition = "2021"
+description = "Single static library bundling the SaarOS Rust backends (file manager + calculator)"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[features]
+default = ["std"]
+std = ["saar_fm/std", "saar_calc/std", "saar_tm/std"]
+# Kernel build: provides #[global_allocator] (saar_kmalloc/saar_kfree) and #[panic_handler] (saar_kpanic).
+# Use with --no-default-features.
+kernel_rt = []
+
+[dependencies]
+saar_fm = { path = "../saar_fm", default-features = false }
+saar_calc = { path = "../saar_calc", default-features = false }
+saar_elf = { path = "../saar_elf" }
+saar_tm = { path = "../saar_tm", default-features = false }
+saar_sched = { path = "../saar_sched" }

@@ -1,0 +1,9 @@
+#!/bin/bash
+# Start an installed Flatpak app as a window of the SaarOS desktop (Wayland). Usage: saaros-flatpak-run <flatpak-id>
+# Flatpak's own sandbox (bubblewrap) isolates the app. User data lives in RAM (HOME=/tmp/saaros-home): live system, nothing persists.
+id=$1
+[[ "$id" =~ ^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){2,}$ ]] || { echo "bad app id" >&2; exit 2; }
+[ -d "/var/lib/flatpak/app/$id" ] || { echo "$id is not installed" >&2; exit 3; }
+export HOME=/tmp/saaros-home XDG_RUNTIME_DIR=/run/saaros/xdg WAYLAND_DISPLAY=wayland-0
+mkdir -p "$HOME"
+exec flatpak run --socket=wayland "$id" >"/tmp/saaros-app-$id.log" 2>&1

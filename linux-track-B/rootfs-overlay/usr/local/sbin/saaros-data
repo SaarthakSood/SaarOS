@@ -1,0 +1,24 @@
+#!/bin/bash
+# SaarOS persistent data (Track B). Boot-time, root. Mounts ONE ext4 volume labelled SAAROSDATA (or the QEMU disk with serial SAARDATA)
+# and bind-mounts its folders over the RAM paths, so installed Flatpaks, Brave data, theme.cfg/wall.cfg (inside the SaarFS image) survive reboots.
+# SAFETY: mounts nothing else, formats nothing except a BLANK QEMU disk with serial SAARDATA, never writes to any other disk. No volume -> RAM (live) behaviour.
+set -u
+D=${SAAROS_DATA_MNT:-/run/saaros-data}; STATE=${SAAROS_STATE:-/run/saaros/persist}
+mkdir -p "$(dirname "$STATE")" "$D"; echo 0 > "$STATE"
+dev=$(blkid -L SAAROSDATA 2>/dev/null | head -1)
+if [ -z "$dev" ]; then                                  # QEMU launcher disk: identified by its virtual serial, formatted only when completely blank
+  for s in /dev/disk/by-id/*SAARDATA*; do [ -b "$s" ] || continue; case "$s" in *-part*) continue;; esac
+    d=$(readlink -f "$s"); if [ -z "$(blkid -p -o value -s TYPE "$d" 2>/dev/null)" ] && ! lsblk -nr -o TYPE "$d" | grep -q part; then mkfs.ext4 -q -L SAAROSDATA "$d" && dev=$d; else dev=$d; fi; break; done
+fi
+[ -n "$dev" ] || { echo "saaros-data: no data volume, running from RAM"; exit 0; }
+[ "$(blkid -p -o value -s TYPE "$dev")" = ext4 ] || { echo "saaros-data: $dev is not ext4, ignored" >&2; exit 0; }
+e2fsck -p "$dev" >/dev/null 2>&1; rc=$?; [ "$rc" -lt 4 ] || { echo "saaros-data: filesystem damaged (fsck $rc), running from RAM" >&2; exit 0; }
+mount -o nosuid,nodev,noatime "$dev" "$D" || { echo "saaros-data: mount failed, running from RAM" >&2; exit 0; }
+uid=$(id -u saaros 2>/dev/null || echo 0); gid=$(id -g saaros 2>/dev/null || echo 0)
+bindone() {                                             # bindone <folder-in-volume> <target> <owner uid>
+  mkdir -p "$D/$1" "$2"; [ "$3" = root ] || chown "$uid:$gid" "$D/$1"
+  mount --bind "$D/$1" "$2" || echo "saaros-data: bind $2 failed" >&2; }
+bindone home /tmp/saaros-home user                      # SaarFS image (theme.cfg, wall.cfg, files), app HOME, Brave profile config
+bindone brave /tmp/saaros-brave user
+bindone flatpak /var/lib/flatpak root                   # installed apps (system installation)
+echo 1 > "$STATE"; echo "saaros-data: persistent volume $dev active"

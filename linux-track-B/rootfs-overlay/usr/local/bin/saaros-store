@@ -1,0 +1,13 @@
+#!/bin/bash
+# SaarOS app store (text version). Usage: saaros-store list | install <id|number> | remove <id> | open <id>
+C=/usr/local/share/saaros/store.tsv
+case "$1" in
+  list|"") inst=$(/usr/local/sbin/saaros-pkg client list 2>/dev/null | grep -v '^OK$'); n=0
+     grep -v '^#' "$C" | while IFS=$'\t' read -r id name cat desc _; do n=$((n+1)); s=" "; grep -qx "$id" <<<"$inst" && s="*"; printf "%2d [%s] %-24s %-12s %s\n" "$n" "$s" "$name" "$cat" "$desc"; done
+     echo; echo "[*] = installed.   saaros-store install <number|id>   (needs network; apps live in RAM until reboot)";;
+  install|remove) id=$2; [[ "$id" =~ ^[0-9]+$ ]] && id=$(grep -v '^#' "$C" | sed -n "${id}p" | cut -f1)
+     [ -n "$id" ] || { echo "unknown app"; exit 1; }; echo "$1 $id ..."; /usr/local/sbin/saaros-pkg client "$1" "$id" && echo done || { echo "failed (see: journalctl -u saaros-pkg@*)"; exit 1; };;
+  web) W=/usr/local/share/saaros/store-web/index.html; [ -f "$W" ] || { echo "web store missing"; exit 1; }; exec /usr/local/bin/saaros-run-brave "file://$W";;
+  open) exec /usr/local/bin/saaros-flatpak-run "$2";;
+  *) echo "usage: saaros-store list | install <id|n> | remove <id> | open <id> | web"; exit 2;;
+esac

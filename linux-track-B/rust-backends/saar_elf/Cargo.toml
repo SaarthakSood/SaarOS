@@ -1,0 +1,8 @@
+[package]
+name = "saar_elf"
+version = "0.1.0"
+edition = "2021"
+description = "SaarOS ELF64 validator/parser (no_std, no alloc, no panics)"
+
+[features]
+default = []

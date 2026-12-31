@@ -1,0 +1,15 @@
+#!/bin/bash
+# Hardware report for SaarOS bring-up. Prints to screen only (live system never writes to internal disks).
+echo "=== SaarOS diagnostics $(date) ==="
+echo "--- firmware: $( [ -d /sys/firmware/efi ] && echo UEFI || echo BIOS ) | SecureBoot: $(od -An -t u1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | awk '{print $NF}')"
+dmidecode -s system-manufacturer -s system-product-name 2>/dev/null | tr '\n' ' '; echo
+echo "--- CPU/RAM"; lscpu | grep -E "Model name|^CPU\(s\)"; free -m | head -2
+echo "--- graphics"; lspci -nn | grep -iE "vga|3d|display"; ls -l /dev/fb* /dev/dri 2>&1 | head
+echo "--- fb"; cat /sys/class/graphics/fb0/virtual_size /sys/class/graphics/fb0/bits_per_pixel 2>&1
+echo "--- input devices"; grep -E "Name=|Handlers=" /proc/bus/input/devices
+echo "--- storage"; lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT 2>&1 | head -20
+echo "--- network"; ip -br link
+echo "--- listening ports (should be empty)"; ss -ltnup 2>&1 | head -8
+echo "--- desktop service"; systemctl is-active saaros-desktop; journalctl -u saaros-desktop --no-pager -n 25
+echo "--- kernel warnings"; dmesg --level=err,warn | tail -25
+echo "Tip: 'evtest' to test keyboard/mouse events. Photo this screen for debugging."

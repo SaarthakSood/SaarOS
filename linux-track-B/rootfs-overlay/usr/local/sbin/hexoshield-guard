@@ -1,0 +1,78 @@
+#!/bin/bash
+# HexoShield background guard (root). Scans new/changed files in user-writable folders. A detected file is locked
+# (chmod 000, as its owner). If it is running, the process is killed and its user's outbound network is cut.
+# Limits: polls every few seconds (not on-access blocking); cannot contain root malware.
+#   hexoshield-guard          run forever
+#   hexoshield-guard once     one pass
+#   hexoshield-guard unlock   restore the network
+set -u
+WATCH=${HEXO_WATCH:-"/tmp /var/tmp /dev/shm /home"}
+RUN=${HEXO_RUN:-/run/hexoshield}
+mkdir -p "$RUN"; chmod 755 "$RUN"
+
+if [ "${1:-}" = unlock ]; then
+  nft delete table inet hexoshield_lock && rm -f "$RUN/alert" && echo "network restored"; exit
+fi
+
+scan() {  # prints infected paths; files listed in $1
+  if [ -z "${HEXO_DB:-}" ] && command -v clamdscan >/dev/null && clamdscan --ping 1 >/dev/null 2>&1; then
+    clamdscan --fdpass --no-summary --infected --file-list="$1"
+  else
+    clamscan ${HEXO_DB:+-d "$HEXO_DB"} --no-summary --infected --file-list="$1"
+  fi > "$RUN/out"; rc=$?
+  [ $rc -le 1 ] || { echo "hexoshield: scan error $rc" >&2; return 1; }
+  sed -n 's/: [^:]* FOUND$//p' "$RUN/out"
+}
+
+pids_running() {  # processes executing $1, directly or as an interpreter's script
+  local p exe a
+  for p in /proc/[0-9]*; do
+    exe=$(readlink "$p/exe" 2>/dev/null) || continue
+    if [ "$exe" = "$1" ]; then echo "${p#/proc/}"; continue; fi
+    case ${exe##*/} in bash|dash|sh|python*|perl|node) ;; *) continue ;; esac
+    while IFS= read -r -d '' a; do
+      case $a in /*) ;; *) a=$(readlink "$p/cwd")/$a ;; esac
+      [ "$a" -ef "$1" ] && { echo "${p#/proc/}"; break; }
+    done < <(tail -z -n +2 "$p/cmdline" 2>/dev/null)
+  done
+}
+
+lock_net() {  # $1 = uid; loopback stays usable
+  nft list table inet hexoshield_lock >/dev/null 2>&1 ||
+    nft -f - <<<'table inet hexoshield_lock { chain out { type filter hook output priority -10; policy accept; oif lo accept; }; }'
+  nft list chain inet hexoshield_lock out | grep -q "skuid $1 " || nft add rule inet hexoshield_lock out meta skuid "$1" counter reject
+}
+
+handle() {  # $1 = infected file
+  local f=$1 owner pid uid
+  [ -f "$f" ] && [ ! -L "$f" ] || return
+  for pid in $(pids_running "$f"); do
+    uid=$(stat -c %u "/proc/$pid" 2>/dev/null) || continue
+    if [ "$uid" = 0 ]; then echo "hexoshield: root process $pid runs $f, not contained" >&2; continue; fi
+    lock_net "$uid" || echo "hexoshield: NETWORK LOCK FAILED for uid $uid" >&2   # cut the pipe first, then kill
+    kill -KILL "$pid"
+    echo "Malware stopped, network cut: $f" >> "$RUN/alert"
+  done
+  owner=$(stat -c %u "$f")
+  if [ "$owner" != 0 ]; then   # drop to the owner so a swapped path can never affect other users' files
+    setpriv --reuid="$owner" --regid="$(stat -c %g "$f")" --clear-groups chmod 000 -- "$f" && echo "Malware locked: $f" >> "$RUN/alert"
+  else
+    echo "Malware found (root-owned, not changed): $f" >> "$RUN/alert"
+  fi
+  echo "hexoshield: DETECTED $f" >&2
+}
+
+pass() {
+  local next="$RUN/stamp.next" newer=()
+  touch "$next"
+  [ -e "$RUN/stamp" ] && newer=(-cnewer "$RUN/stamp")
+  find $WATCH -xdev -path "$RUN" -prune -o -type f -perm /444 "${newer[@]}" ! -name $'*\n*' -print 2>/dev/null > "$RUN/list"
+  if [ -s "$RUN/list" ]; then
+    found=$(scan "$RUN/list") || return   # keep the old stamp: retry these files
+    while IFS= read -r f; do [ -n "$f" ] && handle "$f"; done <<<"$found"
+  fi
+  mv -f "$next" "$RUN/stamp"
+}
+
+if [ "${1:-}" = once ]; then pass; exit; fi
+while :; do pass; sleep "${HEXO_INTERVAL:-3}"; done

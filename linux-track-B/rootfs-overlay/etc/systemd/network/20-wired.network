@@ -1,0 +1,7 @@
+# Wired / USB-tethered network: DHCP. (Wi-Fi is NOT supported yet: it needs a wpa_supplicant/iwd + a password dialog.)
+[Match]
+Name=en* eth* usb*
+
+[Network]
+DHCP=yes
+IPv6AcceptRA=yes

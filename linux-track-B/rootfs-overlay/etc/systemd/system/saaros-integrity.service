@@ -1,0 +1,16 @@
+[Unit]
+Description=SaarOS integrity check (programs and units vs build-time hashes)
+Before=saaros-desktop.service
+DefaultDependencies=no
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/saaros-integrity
+# a failed check is reported, not fatal: the desktop still starts (decision pending, see SECURITY_MODEL.md)
+SuccessExitStatus=0 1
+NoNewPrivileges=yes
+PrivateNetwork=yes
+
+[Install]
+WantedBy=multi-user.target

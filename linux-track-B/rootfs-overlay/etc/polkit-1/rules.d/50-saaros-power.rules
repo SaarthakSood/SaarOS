@@ -1,0 +1,5 @@
+// The desktop (user "saaros") may power off, restart and suspend the machine from the start menu.
+polkit.addRule(function(action, subject) {
+    if (subject.user == "saaros" && /^org\.freedesktop\.login1\.(power-off|reboot|suspend)(-multiple-sessions)?$/.test(action.id))
+        return polkit.Result.YES;
+});

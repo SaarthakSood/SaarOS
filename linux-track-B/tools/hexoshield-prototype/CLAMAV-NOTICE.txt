@@ -1,0 +1,7 @@
+ClamAV is an external runtime dependency and is NOT redistributed in the HexoShield portable UI archives at this time.
+
+ClamAV is free and open-source software distributed under the GNU General Public License, version 2 (GPL-2.0-or-later). Obtain official installers and corresponding source from:
+- https://www.clamav.net/downloads
+- https://github.com/Cisco-Talos/clamav
+
+HexoShield does not claim ownership of ClamAV. Users install and update the ClamAV engine separately. HexoShield's CVD signature updater is a separate project feature that downloads the database assets from the HexoShield database release.

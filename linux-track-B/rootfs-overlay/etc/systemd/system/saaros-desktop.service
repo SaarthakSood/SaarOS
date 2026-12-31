@@ -1,0 +1,35 @@
+[Unit]
+Description=SaarOS Desktop (hosted, unprivileged user "saaros")
+ConditionKernelCommandLine=!saaros.nodesktop
+After=systemd-udev-settle.service systemd-user-sessions.service saaros-romount.socket saaros-data.service
+Wants=saaros-romount.socket saaros-data.service
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+# Runs as a normal user. Device access comes from groups only: video (DRM/fbdev), render (GPU), input (evdev), audio, tty.
+# The only root-side operation (read-only mount of other disks) goes through saaros-romount.socket, see saaros-romount@.service.
+User=saaros
+Group=saaros
+SupplementaryGroups=video render input audio tty
+RuntimeDirectory=saaros
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+Environment=SAAROS_HOME=/tmp/saaros-home
+ExecStartPre=-+/usr/bin/udevadm settle --timeout=60
+ExecStart=/usr/local/bin/saaros-session
+Restart=always
+RestartSec=2
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+TTYPath=/dev/tty1
+# hardening that does not depend on hardware (everything else is deliberately left open until tested on real hardware)
+NoNewPrivileges=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,41 @@
+# SaarOS app catalog, generated from SaarOS App Store Studio by tools/sync_store_catalog.py. Do not edit by hand.
+# Columns: flatpak id, name, category, description, version, size MB, developer, licence, homepage, permissions. "-" = not provided.
+# Version, size and permissions are catalogue data and NOT verified against Flathub yet. Local policy: filesystem=host narrowed to home, device=all narrowed to dri, unknown ids dropped. Only ids listed here can be installed (enforced by saaros-pkg).
+net.ankiweb.Anki	Anki	Education	Spaced-repetition flashcards that make long-term memory practical.	24.11.1	92	Anki	AGPL-3.0	https://apps.ankiweb.net	--filesystem=home,--share=network
+org.ardour.Ardour	Ardour	Audio	A full digital audio workstation for recording, mixing and mastering.	8.6	124	Ardour Community	GPL-2.0	https://ardour.org	--filesystem=home,--socket=pulseaudio,--device=dri
+org.audacityteam.Audacity	Audacity	Audio	Multi-track audio recording and editing, from podcasts to quick clean-ups.	3.7.1	78	Audacity Team	GPL-2.0	https://www.audacityteam.org	--filesystem=home,--socket=pulseaudio
+com.bitwarden.desktop	Bitwarden	Security	Open-source password manager with sync, sharing and a built-in generator.	2026.10.1	96	Bitwarden Inc.	GPL-3.0	https://bitwarden.com	--share=network,--filesystem=home
+org.blender.Blender	Blender	Graphics	Free and open 3D creation suite for modelling, animation, rendering and video editing.	4.2.3	312	Blender Foundation	GPL-3.0	https://www.blender.org	--filesystem=home,--device=dri,--share=ipc
+com.usebottles.bottles	Bottles	Utilities	Run Windows software in tidy, isolated environments without the guesswork.	51.15	96	Bottles Team	GPL-3.0	https://usebottles.com	--filesystem=home,--device=dri,--share=network
+im.riot.Riot	Element	Internet	A Matrix chat client for encrypted team and community rooms.	1.11.81	152	Element	AGPL-3.0	https://element.io	--share=network,--socket=pulseaudio
+org.mozilla.firefox	Firefox	Internet	A fast, independent browser with strong tracking protection by default.	132.0.2	88	Mozilla	MPL-2.0	https://www.mozilla.org/firefox	--share=network,--socket=pulseaudio,--device=dri
+com.github.tchx84.Flatseal	Flatseal	Utilities	See and change exactly what every Flatpak app is allowed to touch.	2.2.0	24	Martin Abente Lahaye	GPL-3.0	https://github.com/tchx84/Flatseal	--filesystem=home,--share=network
+org.freecad.FreeCAD	FreeCAD	Graphics	Parametric 3D CAD for mechanical design, product modelling and architecture.	1.0.0	420	FreeCAD Community	LGPL-2.1	https://www.freecad.org	--filesystem=home,--device=dri
+org.gimp.GIMP	GIMP	Graphics	The long-standing free image editor for retouching, compositing and graphic design.	2.10.38	148	GIMP Team	GPL-3.0	https://www.gimp.org	--filesystem=home,--share=ipc
+org.godotengine.Godot	Godot	Development	An open game engine for 2D and 3D projects, from prototype to release.	4.3.0	148	Godot Engine	MIT	https://godotengine.org	--filesystem=home,--device=dri
+fr.handbrake.ghb	HandBrake	Video	Turn any video into a smaller, compatible file with sensible presets.	1.8.2	68	HandBrake Team	GPL-2.0	https://handbrake.fr	--filesystem=home
+org.inkscape.Inkscape	Inkscape	Graphics	Precise vector drawing for logos, diagrams, icons and print-ready artwork.	1.3.2	132	Inkscape Project	GPL-3.0	https://inkscape.org	--filesystem=home,--share=ipc
+net.cozic.joplin_desktop	Joplin	Productivity	Encrypted, syncable notes with Markdown and a web clipper.	3.1.24	88	Joplin	MIT	https://joplinapp.org	--filesystem=home,--share=network
+org.kde.kdenlive	Kdenlive	Video	A multi-track video editor with a timeline that stays out of your way.	24.08.3	268	KDE	GPL-2.0	https://kdenlive.org	--filesystem=home,--device=dri
+org.kicad.KiCad	KiCad	Development	Professional schematic capture and PCB layout for electronics design.	8.0.6	680	KiCad Project	GPL-3.0	https://www.kicad.org	--filesystem=home,--device=dri
+org.kde.krita	Krita	Graphics	A professional painting studio with brush engines built for illustrators and concept artists.	5.2.6	196	Krita Foundation	GPL-3.0	https://krita.org	--filesystem=home,--device=dri
+org.lmms.LMMS	LMMS	Audio	Make beats and melodies with a pattern-based sequencer and built-in synths.	1.2.2	96	LMMS Project	GPL-2.0	https://lmms.io	--filesystem=home,--socket=pulseaudio
+org.libreoffice.LibreOffice	LibreOffice	Productivity	A complete office suite for documents, spreadsheets and presentations.	24.8.4	412	The Document Foundation	MPL-2.0	https://www.libreoffice.org	--filesystem=home,--share=ipc
+net.lutris.Lutris	Lutris	Games	One launcher for games from every store and emulator you own.	0.5.18	112	Lutris Team	GPL-3.0	https://lutris.net	--filesystem=home,--device=dri,--share=network
+io.neovim.nvim	Neovim	Development	A modern take on Vim with Lua configuration and built-in LSP.	0.10.2	42	Neovim Project	Apache-2.0	https://neovim.io	--filesystem=home,--share=network
+com.obsproject.Studio	OBS Studio	Video	Record and live stream your desktop with scenes, sources and studio-grade controls.	30.2.3	210	OBS Project	GPL-2.0	https://obsproject.com	--share=ipc,--device=dri,--socket=pulseaudio
+md.obsidian.Obsidian	Obsidian	Productivity	Local-first notes that link together into a knowledge base you actually own.	1.7.7	96	Dynalist Inc.	Proprietary	https://obsidian.md	--filesystem=home,--share=network
+org.kde.okular	Okular	Productivity	A fast PDF and document reader with annotation that saves.	24.08.3	68	KDE	GPL-2.0	https://okular.kde.org	--filesystem=home
+org.libretro.RetroArch	RetroArch	Games	A single frontend for dozens of classic console emulators.	1.19.1	210	Libretro	GPL-3.0	https://www.retroarch.com	--filesystem=home,--device=dri
+org.shotcut.Shotcut	Shotcut	Video	A straightforward editor for quick cuts, captions and social-ready exports.	24.11.17	158	Meltytech	GPL-3.0	https://www.shotcut.org	--filesystem=home,--device=dri
+org.signal.Signal	Signal	Internet	Private messaging and calls with end-to-end encryption everywhere.	7.36.0	124	Signal Foundation	GPL-3.0	https://signal.org	--share=network,--socket=pulseaudio,--device=dri
+com.spotify.Client	Spotify	Audio	Stream your playlists and discover new music from the desktop client.	1.2.42	186	Spotify AB	Proprietary	https://www.spotify.com	--share=network,--socket=pulseaudio,--device=dri
+com.valvesoftware.Steam	Steam	Games	Your library, friends and storefront, with Proton ready for Windows titles.	1.0.0.81	320	Valve Corporation	Proprietary	https://store.steampowered.com	--filesystem=home,--device=dri,--share=network
+org.telegram.desktop	Telegram Desktop	Internet	Fast cloud messaging with channels, large files and multiple accounts.	5.6.3	84	Telegram FZ-LLC	GPL-3.0	https://desktop.telegram.org	--share=network,--socket=pulseaudio,--device=dri
+org.mozilla.Thunderbird	Thunderbird	Internet	Email, calendar and contacts in one desktop client that respects your data.	128.4.2	96	MZLA Technologies	MPL-2.0	https://www.thunderbird.net	--share=network,--filesystem=home
+org.videolan.VLC	VLC	Video	Plays everything. Network streams, subtitles, audio sync and casting included.	3.0.21	92	VideoLAN	GPL-2.0	https://www.videolan.org	--filesystem=home,--socket=pulseaudio,--share=network
+com.visualstudio.code	Visual Studio Code	Development	A fast editor with debugging, Git and an enormous extension library.	1.95.3	132	Microsoft	Proprietary	https://code.visualstudio.com	--filesystem=home,--share=network,--socket=pulseaudio
+dev.zed.Zed	Zed	Development	A GPU-accelerated editor built for speed and live collaboration.	0.163.2	118	Zed Industries	GPL-3.0	https://zed.dev	--filesystem=home,--share=network,--device=dri
+com.calibre_ebook.calibre	calibre	Education	An ebook library that converts, edits and syncs to any reader.	7.21.0	186	Kovid Goyal	GPL-3.0	https://calibre-ebook.com	--filesystem=home,--share=network
+org.darktable.Darktable	darktable	Graphics	Non-destructive RAW photo workflow and darkroom for serious photographers.	4.8.1	118	darktable Team	GPL-3.0	https://www.darktable.org	--filesystem=home,--device=dri
+org.qbittorrent.qBittorrent	qBittorrent	Internet	A clean, ad-free BitTorrent client with search and scheduling.	4.6.7	48	qBittorrent Project	GPL-2.0	https://www.qbittorrent.org	--filesystem=home,--share=network

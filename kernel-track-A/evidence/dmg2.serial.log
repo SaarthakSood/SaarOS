@@ -1,0 +1,22 @@
+SaarOS v0.8.13 (x86_64)
+[boot] GDT ok
+[boot] linux compat: SYSCALL entry + SSE enabled
+[boot] IDT + PIC ok
+[boot] PMM ok: 261628 KiB usable
+[boot] heap ok: 4096 KiB
+[boot] long mode ok (4-level paging, 4 GiB identity map)
+[boot] kernel stack guard page installed
+[boot] vmm ok (4 KiB pages, demand paging at 0x8000000000)
+[boot] PIT @ 100 Hz
+[boot] keyboard ok
+[boot] mouse ok
+[boot] disk: 16384 KiB, filesystem SaarFS DAMAGED: read-only, run fsck, do not format
+[boot] pci: 6 device(s)
+Type 'help' for commands.
+SaarOS> fsck
+fsck: 1 entries (1 files, 0 folders): bad names 0, duplicates 0, orphans 0, bad extents 1, overlaps 0 -> ERRORS (volume is read-only; nothing was changed)
+SaarOS> write b.txt x
+write failed (b.txt)
+SaarOS> format yes
+this disk already holds SaarFS (1 items). To ERASE it type: format force
+SaarOS> 

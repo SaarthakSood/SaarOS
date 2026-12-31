@@ -1,0 +1,16 @@
+[Unit]
+Description=SaarOS theme helper (writes the Brave theme policy from one validated request)
+
+[Service]
+Type=oneshot
+# Root, but it only reads a 22-byte request owned by the saaros user and writes /etc/brave/policies/managed/saaros-theme.json.
+ExecStart=/usr/local/sbin/saaros-theme-policy
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictSUIDSGID=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/brave/policies/managed /etc/brave/policies
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER

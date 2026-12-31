@@ -1,0 +1,29 @@
+#!/bin/bash
+# Fails if the built rootfs lacks the drivers/firmware a laptop needs, or the initrd lacks boot-critical drivers.
+# Usage: check_drivers.sh <rootfs>     (02_make_live_iso.sh runs it before squashing)
+set -uo pipefail
+R=${1:?rootfs}; bad=0
+KV=$(ls "$R/lib/modules" 2>/dev/null | sort -V | tail -1); [ -n "$KV" ] || { echo "no kernel modules in $R/lib/modules" >&2; exit 1; }
+M="$R/lib/modules/$KV"
+have_mod() { find "$M" -name "$1.ko*" 2>/dev/null | grep -q . || grep -qE "/$1\.ko" "$M/modules.builtin" 2>/dev/null; }
+check() { local kind=$1; shift; for m in "$@"; do have_mod "$m" || { echo "MISSING $kind module: $m" >&2; bad=1; }; done; }
+check ethernet     r8169 e1000e igc igb tg3
+check usb-network  r8152 cdc_ether cdc_ncm ax88179_178a rndis_host ipheth
+check wifi         iwlwifi ath9k ath10k_pci ath11k_pci mt7921e rtw88_pci rtw89_pci brcmfmac
+check bluetooth    btusb btintel btrtl btmtk bluetooth
+check storage      nvme ahci xhci_pci usb_storage uas sdhci_pci mmc_block
+check filesystem   exfat ntfs3 vfat isofs squashfs overlay btrfs xfs
+check input        i2c_hid_acpi hid_multitouch intel_lpss_pci
+check graphics     i915 amdgpu nouveau virtio_gpu
+check audio        snd_hda_intel snd_hda_codec_realtek snd_usb_audio
+fw() { for f in "$@"; do ls "$R"/lib/firmware/$f >/dev/null 2>&1 || { echo "MISSING firmware: $f" >&2; bad=1; }; done; }
+fw 'iwlwifi-*' 'rtl_nic' 'i915' 'amdgpu' 'brcm' 'intel' 'mediatek' 'rtw88' 'rtw89'
+[ -x "$R/usr/libexec/iwd" ] || [ -x "$R/usr/lib/iwd/iwd" ] || { echo "MISSING iwd daemon" >&2; bad=1; }
+[ -x "$R/usr/lib/bluetooth/bluetoothd" ] || [ -x "$R/usr/libexec/bluetooth/bluetoothd" ] || { echo "MISSING bluetoothd" >&2; bad=1; }
+find "$R/lib/firmware/intel-ucode" -type f 2>/dev/null | grep -q . || { echo "MISSING intel microcode" >&2; bad=1; }
+find "$R/lib/firmware/amd-ucode" -type f 2>/dev/null | grep -q . || { echo "MISSING amd microcode" >&2; bad=1; }
+if command -v lsinitramfs >/dev/null; then
+  ird=$(ls "$R"/boot/initrd.img-* 2>/dev/null | sort -V | tail -1); [ -n "$ird" ] || { echo "MISSING initrd" >&2; bad=1; }
+  if [ -n "$ird" ]; then lst=$(lsinitramfs "$ird" 2>/dev/null); for m in nvme ahci xhci_pci usb_storage uas sdhci_pci squashfs overlay; do echo "$lst" | grep -qE "/$m\.ko" || { echo "initrd lacks boot-critical driver: $m" >&2; bad=1; }; done; fi
+else echo "WARNING: lsinitramfs not found, initrd contents NOT checked" >&2; fi
+[ $bad -eq 0 ] && echo "driver check OK ($KV)" || { echo "DRIVER CHECK FAILED" >&2; exit 1; }

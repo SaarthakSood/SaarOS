@@ -1,0 +1,73 @@
+name: HexoShield CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "HexoShield/**"
+      - ".github/workflows/hexoshield-ci.yml"
+  pull_request:
+    paths:
+      - "HexoShield/**"
+      - ".github/workflows/hexoshield-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+      - name: Test desktop database updater
+        run: PYTHONPATH=HexoShield/prototype_app python3 -m unittest discover -s HexoShield/prototype_app/tests -v
+      - name: Compile desktop Python files
+        run: python3 -m py_compile HexoShield/prototype_app/app/database.py HexoShield/prototype_app/app/quarantine.py HexoShield/prototype_app/app/scanner.py HexoShield/prototype_app/app/hexoshield.py
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Check Rust formatting
+        run: cargo fmt --all --manifest-path HexoShield/Cargo.toml -- --check
+      - name: Apply rustfmt changes to this PR branch when needed
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BRANCH: ${{ github.head_ref }}
+        run: |
+          cargo fmt --all --manifest-path HexoShield/Cargo.toml
+          if git diff --quiet; then
+            echo "No rustfmt changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add HexoShield/src HexoShield/tests
+          git commit -m "Apply rustfmt formatting"
+          git push origin "HEAD:$PR_BRANCH"
+      - name: Run tests offline
+        run: cargo test --manifest-path HexoShield/Cargo.toml --offline --no-default-features
+      - name: Build release library
+        run: cargo build --manifest-path HexoShield/Cargo.toml --release --offline --no-default-features
+
+  windows-python:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: HexoShield/prototype_app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test desktop updater and quarantine on Windows
+        run: python -m unittest discover -s HexoShield/prototype_app/tests -v
+      - name: Compile desktop Python files
+        run: python -m py_compile HexoShield/prototype_app/app/database.py HexoShield/prototype_app/app/quarantine.py HexoShield/prototype_app/app/hexoshield.py

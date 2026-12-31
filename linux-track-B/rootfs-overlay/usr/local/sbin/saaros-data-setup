@@ -1,0 +1,17 @@
+#!/bin/bash
+# Create the SAAROSDATA volume in the FREE SPACE of the USB stick SaarOS booted from. Run as root:  sudo saaros-data-setup [--yes]
+# Safety: touches only the boot medium's own disk; only ADDS one partition in unallocated space (sgdisk -n), never resizes/deletes/formats existing ones.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "run as root (sudo)"; exit 1; }
+blkid -L SAAROSDATA >/dev/null 2>&1 && { echo "A SAAROSDATA volume already exists: $(blkid -L SAAROSDATA)"; exit 0; }
+src=$(findmnt -no SOURCE /run/live/medium 2>/dev/null || findmnt -no SOURCE /cdrom 2>/dev/null || true)
+[ -n "$src" ] || { echo "Cannot find the boot medium (not a live boot). Nothing changed."; exit 1; }
+disk="/dev/$(lsblk -no PKNAME "$src" | head -1)"; [ -b "$disk" ] || disk=$src
+[ "$(lsblk -dno RM "$disk")" = 1 ] || [ "$(lsblk -dno TRAN "$disk")" = usb ] || { echo "$disk is not a removable/USB disk. Refusing (internal disks are never touched)."; exit 1; }
+free=$(sgdisk -p "$disk" 2>/dev/null | awk '/Total free space/ {print $5}'); echo "Boot medium: $disk   free space: ${free:-0} sectors"
+[ "${free:-0}" -gt 2097152 ] || { echo "Less than 1 GiB free on the USB stick. Nothing changed."; exit 1; }
+[ "${1:-}" = --yes ] || { read -r -p "Add a data partition in the free space of $disk? Existing partitions stay untouched. [y/N] " a; [ "$a" = y ] || exit 1; }
+before=$(lsblk -nr -o NAME "$disk" | sort)
+sgdisk -n 0:0:0 -t 0:8300 -c 0:SAAROSDATA "$disk"; partprobe "$disk"; udevadm settle
+new=$(comm -13 <(echo "$before") <(lsblk -nr -o NAME "$disk" | sort) | head -1); [ -n "$new" ] || { echo "new partition not found"; exit 1; }
+mkfs.ext4 -q -L SAAROSDATA "/dev/$new"; echo "Done: /dev/$new is SAAROSDATA. Reboot SaarOS; apps, Brave data and settings will now persist."

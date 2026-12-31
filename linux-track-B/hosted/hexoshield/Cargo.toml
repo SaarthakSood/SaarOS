@@ -1,0 +1,24 @@
+[package]
+name = "hexoshield"
+version = "0.10.0"
+edition = "2021"
+description = "HexoShield: SaarOS built-in antivirus front-end (ClamAV scanner driver, quarantine, desktop window). Pure Rust, no external crates."
+license = "MIT"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[features]
+default = ["desktop"]
+# desktop = the SaarOS window (links against the host's C gfx_*/gui_ext_*/jpeg_*/notify_post). Tests of the engine and the quarantine run with --no-default-features.
+desktop = []
+
+[profile.release]
+opt-level = 2
+panic = "abort"
+lto = true
+codegen-units = 1
+strip = false
+
+[profile.dev]
+panic = "abort"

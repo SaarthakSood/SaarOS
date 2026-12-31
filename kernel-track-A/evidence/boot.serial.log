@@ -1,0 +1,47 @@
+SaarOS v0.8.13 (x86_64)
+[boot] GDT ok
+[boot] linux compat: SYSCALL entry + SSE enabled
+[boot] IDT + PIC ok
+[boot] PMM ok: 261628 KiB usable
+[boot] heap ok: 4096 KiB
+[boot] long mode ok (4-level paging, 4 GiB identity map)
+[boot] kernel stack guard page installed
+[boot] vmm ok (4 KiB pages, demand paging at 0x8000000000)
+[boot] PIT @ 100 Hz
+[boot] keyboard ok
+[boot] mouse ok
+[boot] disk: 16384 KiB, filesystem none ('format yes' to create)
+[boot] pci: 6 device(s)
+Type 'help' for commands.
+SaarOS> help
+  help      - list commands
+  clear     - clear screen
+  version   - OS version
+  echo      - echo <text>
+  mem       - physical memory stats
+  heap      - kernel heap stats
+  uptime    - time since boot
+  sleep     - sleep <ms>
+  selftest  - run kernel self tests
+  linux     - run a static Linux x86-64 ELF
+  lxsys     - Linux syscalls not implemented yet (from the last run)
+  bp        - trigger breakpoint (int3)
+  crash     - divide by zero -> exception
+  progs     - list user programs
+  run       - run <program> in ring 3
+  disk      - disk and filesystem info
+  fsck      - check SaarFS integrity (read-only)
+  format    - format yes  (erases disk)
+  ls        - list files
+  cat       - cat <file>
+  write     - write <file> <text>
+  rm        - rm <file>
+  appcheck  - appcheck <filename> (compatibility status)
+  pkgcheck  - pkgcheck <stored .sapp> (validate package)
+  pkginstall- pkginstall <file.sapp> (validate + store)
+  pkglist   - list installed packages
+  pkgrm     - pkgrm <name> (remove package)
+  gui       - graphics desktop demo
+  halt      - stop the CPU
+  reboot    - reset the machine
+SaarOS> 

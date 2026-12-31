@@ -1,0 +1,16 @@
+[Unit]
+Description=HexoShield background guard (scan, lock, cut network)
+After=nftables.service clamav-daemon.service saaros-data.service
+Wants=clamav-daemon.service
+
+[Service]
+ExecStart=/usr/local/sbin/hexoshield-guard
+Restart=always
+RestartSec=2
+RuntimeDirectory=hexoshield
+RuntimeDirectoryPreserve=yes
+Nice=10
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

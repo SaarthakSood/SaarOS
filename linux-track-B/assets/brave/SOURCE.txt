@@ -1,0 +1,7 @@
+Official Brave browser logo (lion head), unmodified.
+Source: https://github.com/brave/brave-core  app/theme/brave/product_logo_256.png and product_logo_128.png (fetched 2026-12-10)
+sha256 256px: 9d9a83ee4d49f2b9042d... (see sha256sum)
+Brave and the Brave logo are trademarks of Brave Software, Inc. Used here only to label the launcher for the real Brave browser
+(nominative use). SaarOS is not affiliated with or endorsed by Brave Software. Do not use this logo for anything but Brave itself.
+dcfd409dd1def2f404600f5a116fbc2796abcde3a01a136b8be7376db2abf846  assets/brave/product_logo_128.png
+9d9a83ee4d49f2b9042d8f71989f66effcef12736330b81456523828045dc456  assets/brave/product_logo_256.png

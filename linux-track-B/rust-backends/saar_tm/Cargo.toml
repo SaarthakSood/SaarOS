@@ -1,0 +1,9 @@
+[package]
+name = "saar_tm"
+version = "0.1.0"
+edition = "2021"
+description = "SaarOS task manager backend (no_std + alloc capable). Code written by the Sarthak33353 MCP free model, reviewed/fixed by Claude."
+
+[features]
+default = ["std"]
+std = []

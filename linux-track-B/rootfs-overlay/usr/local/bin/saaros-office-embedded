@@ -1,0 +1,8 @@
+#!/bin/bash
+# LibreOffice as a normal window of the SaarOS desktop (Wayland client of the desktop's built-in compositor).
+# Started by saaros-desktop (dock "Office"). WAYLAND_DISPLAY / XDG_RUNTIME_DIR come from the desktop. If this cannot run, the desktop
+# falls back to the old full-screen kiosk (saaros-run-office).
+export GDK_BACKEND=wayland GTK_CSD=0 SAL_USE_VCLPLUGIN=gtk3 HOME=/tmp/saaros-home NO_AT_BRIDGE=1 GTK_A11Y=none
+mkdir -p "$HOME"
+command -v soffice >/dev/null || { echo "soffice not installed" >/tmp/saaros-office.log; exit 1; }
+exec soffice -env:UserInstallation=file:///tmp/saaros-lo --norestore --nologo --nolockcheck "$@" >/tmp/saaros-office.log 2>&1

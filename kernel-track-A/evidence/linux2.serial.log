@@ -1,0 +1,65 @@
+SaarOS v0.8.13 (x86_64)
+[boot] GDT ok
+[boot] linux compat: SYSCALL entry + SSE enabled
+[boot] IDT + PIC ok
+[boot] PMM ok: 261628 KiB usable
+[boot] heap ok: 4096 KiB
+[boot] long mode ok (4-level paging, 4 GiB identity map)
+[boot] kernel stack guard page installed
+[boot] vmm ok (4 KiB pages, demand paging at 0x8000000000)
+[boot] PIT @ 100 Hz
+[boot] keyboard ok
+[boot] mouse ok
+[boot] disk: 16384 KiB, filesystem none ('format yes' to create)
+[boot] pci: 6 device(s)
+Type 'help' for commands.
+SaarOS> linux lxfork
+child pid=2 ppid=1 ok
+lxfork OK
+[linux] process table empty, free frames 61793 -> 61793 (no leak)
+[kernel] 'lxfork' exited with code 42
+SaarOS> linux lxexec
+hello from musl on SaarOS: argc=1 argv0=lxhello
+[linux] unimplemented syscall 9999 (?) -> ENOSYS
+lx OK
+lxargs: argc=3 argv1=a argv2=bb FOO=bar pid=3
+about to crash
+[kernel] user process killed: Page fault (int 14, err 7) at rip=0x000000000080016e
+         faulting address 0x0000000000000000
+calling abort
+[linux] killed itself with signal 6
+lxargs: argc=3 argv1=a argv2=bb FOO=bar pid=8
+lxexec OK
+[linux] process table empty, free frames 61793 -> 61793 (no leak)
+[kernel] 'lxexec' exited with code 42
+SaarOS> linux lxpipe
+lxpipe OK
+[linux] process table empty, free frames 61793 -> 61793 (no leak)
+[kernel] 'lxpipe' exited with code 42
+SaarOS> linux lxmulti
+two 300 ms burners finished after 310 ms
+[kernel] user process killed: Page fault (int 14, err 7) at rip=0x0000000000800322
+         faulting address 0x0000000000000000
+lxmulti OK
+[linux] process table empty, free frames 61793 -> 61793 (no leak)
+[kernel] 'lxmulti' exited with code 42
+SaarOS> linux lxcow
+fork of a 48 MiB process consumed 168 KiB of RAM
+child wrote 100 pages -> 400 KiB copied
+fork+child wall time 0 ms
+lxcow OK
+[linux] process table empty, free frames 61793 -> 61793 (no leak)
+[kernel] 'lxcow' exited with code 42
+SaarOS> linux lxhello
+hello from musl on SaarOS: argc=1 argv0=lxhello
+[linux] unimplemented syscall 9999 (?) -> ENOSYS
+lx OK
+[linux] process table empty, free frames 61793 -> 61793 (no leak)
+[kernel] 'lxhello' exited with code 42
+SaarOS> run hello
+Hello from user mode (ring 3)!
+  tick 1
+  tick 2
+  tick 3
+[kernel] 'hello' exited with code 7
+SaarOS> 

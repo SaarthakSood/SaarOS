@@ -1,0 +1,14 @@
+#!/bin/bash
+# Runs LibreOffice full screen on a Wayland kiosk compositor (cage). Called by saaros-session after the desktop gave up the display.
+export XDG_RUNTIME_DIR=/run/saaros/xdg; mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+export LIBSEAT_BACKEND=builtin WLR_LIBINPUT_NO_DEVICES=1 WLR_NO_HARDWARE_CURSORS=1
+export SAL_USE_VCLPLUGIN=gtk3 GDK_BACKEND=wayland HOME=/tmp/saaros-home
+mkdir -p "$HOME"
+LO="soffice -env:UserInstallation=file:///tmp/saaros-lo --norestore --nologo --nolockcheck"
+t0=$(date +%s)
+cage -s -- $LO "$@" >/tmp/saaros-office.log 2>&1
+rc=$?
+if [ $rc -ne 0 ] && [ $(( $(date +%s) - t0 )) -lt 8 ]; then     # no GPU rendering available: retry with the software renderer
+  WLR_RENDERER=pixman cage -s -- $LO "$@" >>/tmp/saaros-office.log 2>&1
+fi
+exit 0
