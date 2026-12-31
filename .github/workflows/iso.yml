@@ -1,0 +1,17 @@
+name: Build ISO (experimental)
+on: workflow_dispatch
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q debootstrap squashfs-tools xorriso mtools dosfstools grub-pc-bin grub-efi-amd64-bin libwayland-dev libxkbcommon-dev wayland-protocols pkg-config cargo
+      - run: make -C linux-track-B/hosted && make -C linux-track-B/hosted saaros-romount saaros-pkg saaros-theme-policy
+      - run: sudo linux-track-B/tools/01_bootstrap.sh "$PWD/iso-out"
+      - run: sudo linux-track-B/tools/02_make_live_iso.sh "$PWD/iso-out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saaros-iso
+          path: iso-out/saaros_live.iso
+          if-no-files-found: error
+          retention-days: 3

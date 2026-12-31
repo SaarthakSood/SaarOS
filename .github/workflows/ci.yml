@@ -1,0 +1,10 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libwayland-dev libxkbcommon-dev wayland-protocols pkg-config cargo
+      - run: make -C linux-track-B/hosted && make -C linux-track-B/hosted saaros-romount saaros-pkg saaros-theme-policy
+      - run: tools/ci_check.sh
