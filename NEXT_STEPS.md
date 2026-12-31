@@ -3,7 +3,7 @@
 2. Test the mount helper under systemd: click a partition in Files, confirm `ro` mount at `/run/saaros-ro/<dev>`, read a file, unmount.
 3. Re-run Wayland clients (LibreOffice, gtk3 widget factory) as the unprivileged user; decide what to do with the cage kiosk fallback (cannot work without a seat as non-root).
 4. Run `make TESTDISK=1 test`, `test-ahci`, `test-rodisk`, `test-nvme` in QEMU (they were not run here).
-5. Decide the recovery-shell policy: keep tty2/ttyS0 root shells in the default entry, or make `saaros.noshell` the default for release builds.
+5. **DONE (2026-12-31):** all three release GRUB entries include `saaros.noshell`, disabling automatic tty2/ttyS0 root shells. The explicit Diagnostics entry still provides tty1 root access only when deliberately selected; this is retained as a bring-up escape hatch.
 6. Wallpaper: check Settings picker and persistence (`wall.cfg`) in the hosted desktop.
 7. Resolution switching on real hardware needs a GOP/KMS mode-set path in Track A; keep the Settings UI honest until then.
 8. Warnings: remove `-w` from Track B kernel-source compiles step by step; fix `gui.c:1269,1275`; fix `host_ro_readdir` truncation (N7).
