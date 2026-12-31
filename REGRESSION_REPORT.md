@@ -157,3 +157,10 @@ Removed: hexo_engine.c hexo_ui.c hexo_art.c hexo_quar.c hexo.h hexo_test.c hexo_
 ## 2026-12-31 driver review
 - The ISO driver gate checks broad PCI Wi-Fi families but did not identify RTL8723DE specifically. Added explicit non-fatal reporting for module rtw88_8723de and firmware rtw88/rtw8723d_fw.bin. Missing optional hardware support is reported rather than silently treated as tested.
 - RTL8723DE module support is documented in Linux rtw88 source; actual availability in the selected Ubuntu HWE image and hardware operation remain unverified. See https://github.com/torvalds/linux/blob/master/drivers/net/wireless/realtek/rtw88/rtw8723de.c and https://cateee.net/lkddb/web-lkddb/RTW88_8723DE.html.
+
+
+## 2026-12-31 ISO driver-gate follow-up
+- ISO run 52953015520: rootfs bootstrap passed (including kernel 7.0.0-56 and Brave install); release gate passed; driver validation failed. Reported missing module names included xhci_pci, usb_storage, sdhci_pci, i2c_hid_acpi, hid_multitouch, intel_lpss_pci, virtio_gpu and audio modules; initrd checks also reported boot-critical modules missing.
+- Inspection found the checker matched underscore module names only, although Linux module filenames commonly use hyphens, and it did not accept modules built into the kernel. It also used echo | grep -q, causing broken-pipe warnings. Updated check_drivers.sh to normalize underscore/hyphen aliases, accept built-ins for initrd checks, and avoid the echo/grep pipe. CI now syntax-checks the ISO scripts and driver checker.
+- Corrected checker has not yet been exercised by a new ISO run. No ISO artifact or boot test is claimed.
+- HexoShield updater review: current updater verifies downloaded assets against size/SHA-256 values in a manifest fetched from the same GitHub release; the manifest itself is not independently signed. This is documented as an authenticity gap, not cryptographic signature verification.
