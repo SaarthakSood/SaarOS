@@ -42,6 +42,6 @@ DEBIAN_FRONTEND=noninteractive chroot "$R" bash -c '
   test -x /usr/bin/brave-browser
   apt-get purge -y -q $(dpkg -l | awk "/^ii  linux-(image|modules|modules-extra|headers)-6\\./{print \$2}") || true
   apt-get -y -q autoremove --purge; apt-get clean
-  apt --version; dpkg -l | awk "/^ii  linux-image-[0-9]/{print \$2,\$3}"'
+  apt --version; dpkg -l | awk "/^ii  linux-image-[0-9]/{print \$2,\$3}"
 for d in dev sys proc; do umount -l "$R/$d"; done
 echo "rootfs ready: $R  (verify: apt >= 2.8.4ubuntu0.1, one linux-image 7.x)"
