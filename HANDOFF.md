@@ -146,3 +146,10 @@ Standing rule from now: remaining work is written in Rust wherever possible (C s
 - Version 0.9.4 -> 0.15.3; Glass context menu backing; Mines right-click flag.
 - Wallpaper persists across a restart (headless hosted run: frames identical). Settings picker itself not clicked.
 - Not done here: VM/ISO boot, QEMU disk tests, hardware tests.
+
+
+## 2026-12-31 CI / ISO follow-up
+- CI run 52945057913 on commit 187757c passed all configured checks.
+- ISO run 52945057810 failed in `01_bootstrap.sh` before `02_make_live_iso.sh`: an unmatched trailing single quote on the final `dpkg -l | awk` command caused a shell parse error. The missing `linux-modules-extra` package was not the remaining blocker.
+- Fix is isolated to that quote; CI now runs `bash -n` on the bootstrap script so this class of syntax error is caught before another ISO attempt.
+- No ISO was produced; VM/real-hardware boot remains untested. Glass text/alpha changes are not present in the current main source as of commit 187757c.
