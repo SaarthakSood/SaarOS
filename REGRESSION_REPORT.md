@@ -152,3 +152,8 @@ Removed: hexo_engine.c hexo_ui.c hexo_art.c hexo_quar.c hexo.h hexo_test.c hexo_
 - All three generated GRUB entries now include saaros.noshell; the ISO builder checks that all three entries contain it. This disables automatic tty2 and serial root shells on release boots.
 - The explicit Diagnostics menu entry still provides the tty1 root shell via saaros.nodesktop. It is not the default boot path and is retained for bring-up; a stricter public release may remove that entry too.
 - Source change is not runtime-tested; ISO rebuild and boot verification are still required.
+
+
+## 2026-12-31 driver review
+- The ISO driver gate checks broad PCI Wi-Fi families but did not identify RTL8723DE specifically. Added explicit non-fatal reporting for module rtw88_8723de and firmware rtw88/rtw8723d_fw.bin. Missing optional hardware support is reported rather than silently treated as tested.
+- RTL8723DE module support is documented in Linux rtw88 source; actual availability in the selected Ubuntu HWE image and hardware operation remain unverified. See https://github.com/torvalds/linux/blob/master/drivers/net/wireless/realtek/rtw88/rtw8723de.c and https://cateee.net/lkddb/web-lkddb/RTW88_8723DE.html.
