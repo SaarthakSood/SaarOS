@@ -146,3 +146,9 @@ Removed: hexo_engine.c hexo_ui.c hexo_art.c hexo_quar.c hexo.h hexo_test.c hexo_
 - Corrected the warning text to remove those nested apostrophes; retained the required closing single quote after the final awk command.
 - Added CI bash -n validation for linux-track-B/tools/01_bootstrap.sh. The first CI run caught that my initial edit had removed the required closing quote; that was restored before this correction.
 - VM/real-hardware boot remains untested; do not treat the ISO as boot-verified.
+
+
+## 2026-12-31 recovery-shell release policy
+- All three generated GRUB entries now include saaros.noshell; the ISO builder checks that all three entries contain it. This disables automatic tty2 and serial root shells on release boots.
+- The explicit Diagnostics menu entry still provides the tty1 root shell via saaros.nodesktop. It is not the default boot path and is retained for bring-up; a stricter public release may remove that entry too.
+- Source change is not runtime-tested; ISO rebuild and boot verification are still required.
