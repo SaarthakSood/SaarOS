@@ -48,7 +48,7 @@ A Trojan arrives as a downloaded file, a USB-stick file, a LibreOffice macro/doc
 - Not tested: real Flatpak install/run (no Flathub access here), flatpak under `NoNewPrivileges`, apps inside the SaarOS compositor (same Chromium/GTK caveats as Brave), catalog ids against Flathub (`tools/check_store_catalog.sh` exists, needs internet).
 
 ## Decisions (owner)
-Chosen by owner: 1 keep recovery shells, 2 warn only on integrity failure, 3+4 later (Office network block, per-app sandbox).
+Decision update (2026-12-31): default release boot disables tty2/ttyS0 recovery shells with `saaros.noshell`; explicit Diagnostics entry retains tty1 root access for bring-up. Integrity warning, Office network block and per-app sandbox remain later work.
 
 1. Recovery root shells on tty2/ttyS0 in the default boot entry: keep (easy bring-up) or off by default (`saaros.noshell` default).
 2. Integrity failure: warn only (current) or refuse to start the desktop (fail closed).
