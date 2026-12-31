@@ -13,6 +13,9 @@ check wifi         iwlwifi ath9k ath10k_pci ath11k_pci mt7921e rtw88_pci rtw89_p
 check bluetooth    btusb btintel btrtl btmtk bluetooth
 check storage      nvme ahci xhci_pci usb_storage uas sdhci_pci mmc_block
 check filesystem   exfat ntfs3 vfat isofs squashfs overlay btrfs xfs
+# Chipset-specific laptop drivers: report these separately so a broad image can still build, but do not silently claim coverage.
+if have_mod rtw88_8723de; then echo "PRESENT optional laptop Wi-Fi: rtw88_8723de (RTL8723DE)"; else echo "WARNING optional laptop Wi-Fi missing: rtw88_8723de (RTL8723DE)"; fi
+[ -f "$R/lib/firmware/rtw88/rtw8723d_fw.bin" ] && echo "PRESENT RTL8723DE firmware" || echo "WARNING RTL8723DE firmware missing: rtw88/rtw8723d_fw.bin"
 check input        i2c_hid_acpi hid_multitouch intel_lpss_pci
 check graphics     i915 amdgpu nouveau virtio_gpu
 check audio        snd_hda_intel snd_hda_codec_realtek snd_usb_audio
