@@ -1,4 +1,4 @@
-//! GitHub signature updater tests. Uses a fake curl command and real SHA-256 verification.
+//! GitHub database updater tests. Uses a fake curl command and real SHA-256 verification.
 use hexoshield::{engine, update};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
