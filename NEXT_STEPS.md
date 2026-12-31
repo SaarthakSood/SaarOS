@@ -35,3 +35,8 @@ Base44 UI: only the catalogue DATA was ever imported. The Base44 app's own look 
 - Version 0.9.4 -> 0.15.3; Glass context menu backing; Mines right-click flag.
 - Wallpaper persists across a restart (headless hosted run: frames identical). Settings picker itself not clicked.
 - Not done here: VM/ISO boot, QEMU disk tests, hardware tests.
+
+
+## 2026-12-31 driver review
+- The ISO driver gate checks broad PCI Wi-Fi families but did not identify RTL8723DE specifically. Added explicit non-fatal reporting for module rtw88_8723de and firmware rtw88/rtw8723d_fw.bin. Missing optional hardware support is reported rather than silently treated as tested.
+- RTL8723DE module support is documented in Linux rtw88 source; actual availability in the selected Ubuntu HWE image and hardware operation remain unverified. See https://github.com/torvalds/linux/blob/master/drivers/net/wireless/realtek/rtw88/rtw8723de.c and https://cateee.net/lkddb/web-lkddb/RTW88_8723DE.html.
