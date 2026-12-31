@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - fix/iso-bootstrap-shell-quote
+  pull_request:
+    types: [opened, synchronize, reopened]
 
 jobs:
   iso:
