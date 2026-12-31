@@ -1,5 +1,9 @@
 name: Build ISO (experimental)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/iso-bootstrap-shell-quote
 jobs:
   iso:
     runs-on: ubuntu-24.04
