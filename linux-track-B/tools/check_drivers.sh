@@ -12,7 +12,7 @@ builtin_mod() {
 }
 have_mod() {
   local mod="$1" file; file=$(module_file "$mod")
-  find "$M" -type f \\( -name "$mod.ko*" -o -name "$file.ko*" \\) -print -quit 2>/dev/null | grep -q . || builtin_mod "$mod"
+  find "$M" -type f \( -name "$mod.ko*" -o -name "$file.ko*" \) -print -quit 2>/dev/null | grep -q . || builtin_mod "$mod"
 }
 in_initrd() {
   local list="$1" mod="$2" file; file=$(module_file "$mod")
