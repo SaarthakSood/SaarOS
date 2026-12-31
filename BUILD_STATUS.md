@@ -77,8 +77,8 @@ v0.10.0: HexoShield rewritten in Rust + Quarantine. Impl yes | Built: `cargo bui
 - Not done here: VM/ISO boot, QEMU disk tests, hardware tests.
 
 
-## 2026-12-31 CI / ISO follow-up
-- CI run 52945057913 on commit 187757c passed all configured checks.
-- ISO run 52945057810 failed in `01_bootstrap.sh` before `02_make_live_iso.sh`: an unmatched trailing single quote on the final `dpkg -l | awk` command caused a shell parse error. The missing `linux-modules-extra` package was not the remaining blocker.
-- Fix is isolated to that quote; CI now runs `bash -n` on the bootstrap script so this class of syntax error is caught before another ISO attempt.
-- No ISO was produced; VM/real-hardware boot remains untested. Glass text/alpha changes are not present in the current main source as of commit 187757c.
+## 2026-12-31 ISO shell quoting correction
+- The first ISO attempt 52945057810 did not fail because of the final awk line. The actual parse error came from apostrophes around Signatures: Missing inside the outer single-quoted chroot bash -c script. Those apostrophes prematurely ended the script string, leaving the final awk double quote unmatched.
+- Corrected the warning text to remove those nested apostrophes; retained the required closing single quote after the final awk command.
+- Added CI bash -n validation for linux-track-B/tools/01_bootstrap.sh. The first CI run caught that my initial edit had removed the required closing quote; that was restored before this correction.
+- VM/real-hardware boot remains untested; do not treat the ISO as boot-verified.
