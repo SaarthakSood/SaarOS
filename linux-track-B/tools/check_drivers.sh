@@ -31,7 +31,23 @@ if have_mod rtw88_8723de; then echo "PRESENT optional laptop Wi-Fi: rtw88_8723de
 [ -f "$R/lib/firmware/rtw88/rtw8723d_fw.bin" ] && echo "PRESENT RTL8723DE firmware" || echo "WARNING RTL8723DE firmware missing: rtw88/rtw8723d_fw.bin"
 check input        i2c_hid_acpi hid_multitouch intel_lpss_pci
 check graphics     i915 amdgpu nouveau virtio_gpu
-check audio        snd_hda_intel snd_hda_codec_realtek snd_usb_audio
+# Ubuntu's newer 7.0 HWE kernel splits the old snd_hda_codec_realtek module
+# into snd_hda_codec_realtek_lib plus per-codec snd_hda_codec_alc* modules.
+check audio        snd_hda_intel snd_usb_audio
+if have_mod snd_hda_codec_realtek; then
+  echo "PRESENT legacy Realtek HDA codec module"
+elif have_mod snd_hda_codec_realtek_lib && {
+  have_mod snd_hda_codec_alc260 || have_mod snd_hda_codec_alc262 ||
+  have_mod snd_hda_codec_alc268 || have_mod snd_hda_codec_alc269 ||
+  have_mod snd_hda_codec_alc662 || have_mod snd_hda_codec_alc680 ||
+  have_mod snd_hda_codec_alc861 || have_mod snd_hda_codec_alc861vd ||
+  have_mod snd_hda_codec_alc880 || have_mod snd_hda_codec_alc882
+}; then
+  echo "PRESENT split Realtek HDA codec modules"
+else
+  echo "MISSING audio module family: Realtek HDA codec (legacy or split modules)" >&2
+  bad=1
+fi
 fw() { for f in "$@"; do ls "$R"/lib/firmware/$f >/dev/null 2>&1 || { echo "MISSING firmware: $f" >&2; bad=1; }; done; }
 fw 'iwlwifi-*' 'rtl_nic' 'i915' 'amdgpu' 'brcm' 'intel' 'mediatek' 'rtw88' 'rtw89'
 [ -x "$R/usr/libexec/iwd" ] || [ -x "$R/usr/lib/iwd/iwd" ] || { echo "MISSING iwd daemon" >&2; bad=1; }
