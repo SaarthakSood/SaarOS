@@ -26,7 +26,7 @@ DEBIAN_FRONTEND=noninteractive chroot "$R" bash -c '
   apt-get install -y -q --no-install-recommends libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-style-colibre cage fonts-liberation2 fonts-dejavu-core fonts-noto-core adwaita-icon-theme librsvg2-common shared-mime-info hunspell-en-us
   # Hardware support: extra kernel modules (more NIC/Wi-Fi/webcam/etc. drivers), Wi-Fi (iwd), Bluetooth, audio firmware/UCM, CPU microcode, modem/tether helpers, software GL
   kv=$(apt-cache depends linux-image-generic-hwe-24.04 | sed -n "s/.*Depends: linux-image-\\(.*-generic\\)/\\1/p" | head -1); echo "kernel flavour: $kv"
-  apt-get install -y -q --no-install-recommends linux-modules-extra-$kv iwd wireless-regdb rfkill bluez alsa-utils alsa-ucm-conf firmware-sof-signed intel-microcode amd64-microcode iucode-tool usb-modeswitch usb-modeswitch-data libgl1-mesa-dri
+  apt-get install -y -q --no-install-recommends $(apt-cache show linux-modules-extra-$kv >/dev/null 2>&1 && echo linux-modules-extra-$kv) iwd wireless-regdb rfkill bluez alsa-utils alsa-ucm-conf firmware-sof-signed intel-microcode amd64-microcode iucode-tool usb-modeswitch usb-modeswitch-data libgl1-mesa-dri
   # App store backend: Flatpak (sandboxed apps) + the Flathub remote; installs go through saaros-pkg (catalog allowlist)
   apt-get install -y -q --no-install-recommends flatpak xdg-desktop-portal
   flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
