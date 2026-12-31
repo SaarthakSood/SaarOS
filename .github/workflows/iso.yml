@@ -1,17 +1,53 @@
 name: Build ISO (experimental)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/iso-bootstrap-shell-quote
+
 jobs:
   iso:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -q && sudo apt-get install -y -q debootstrap squashfs-tools xorriso mtools dosfstools grub-pc-bin grub-efi-amd64-bin libwayland-dev libxkbcommon-dev wayland-protocols pkg-config cargo
-      - run: make -C linux-track-B/hosted && make -C linux-track-B/hosted saaros-romount saaros-pkg saaros-theme-policy
-      - run: sudo linux-track-B/tools/01_bootstrap.sh "$PWD/iso-out"
-      - run: sudo linux-track-B/tools/02_make_live_iso.sh "$PWD/iso-out"
+      - name: Install ISO and VM build dependencies
+        run: sudo apt-get update -q && sudo apt-get install -y -q debootstrap squashfs-tools xorriso mtools dosfstools grub-pc-bin grub-efi-amd64-bin libwayland-dev libxkbcommon-dev wayland-protocols pkg-config cargo qemu-system-x86
+      - name: Build release desktop and helpers
+        run: make -C linux-track-B/hosted && make -C linux-track-B/hosted saaros-romount saaros-pkg saaros-theme-policy
+      - name: Bootstrap Ubuntu live root filesystem
+        run: sudo linux-track-B/tools/01_bootstrap.sh "$PWD/iso-out"
+      - name: Build SaarOS live ISO
+        run: sudo linux-track-B/tools/02_make_live_iso.sh "$PWD/iso-out"
+      - name: BIOS boot smoke test in QEMU
+        shell: bash
+        run: |
+          set +e
+          timeout --signal=TERM 150s qemu-system-x86_64 \
+            -machine accel=tcg -m 4096 -smp 2 \
+            -cdrom iso-out/saaros_live.iso -boot d \
+            -display none -serial file:iso-out/qemu-serial.log \
+            -monitor none -no-reboot -no-shutdown
+          qemu_status=$?
+          set -e
+          echo "QEMU exit status: $qemu_status"
+          if [ -f iso-out/qemu-serial.log ]; then
+            tail -n 160 iso-out/qemu-serial.log
+          fi
+          if [ "$qemu_status" -ne 0 ] && [ "$qemu_status" -ne 124 ]; then
+            echo "QEMU exited unexpectedly" >&2
+            exit "$qemu_status"
+          fi
+          if ! grep -Eqi 'Linux version|systemd\[1\]|Reached target|Started SaarOS' iso-out/qemu-serial.log; then
+            echo "ISO did not reach a detectable Linux/systemd boot milestone" >&2
+            exit 1
+          fi
+          echo "BIOS boot smoke test reached Linux/systemd."
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: saaros-iso
-          path: iso-out/saaros_live.iso
-          if-no-files-found: error
+          name: saaros-iso-and-boot-log
+          path: |
+            iso-out/saaros_live.iso
+            iso-out/qemu-serial.log
+          if-no-files-found: warn
           retention-days: 3
