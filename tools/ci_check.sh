@@ -21,6 +21,12 @@ run_step() {
 run_step "Track B ISO bootstrap shell syntax" \
     bash -n "$ROOT/linux-track-B/tools/01_bootstrap.sh"
 
+run_step "Track B ISO image builder shell syntax" \
+    bash -n "$ROOT/linux-track-B/tools/02_make_live_iso.sh"
+
+run_step "Track B driver checker shell syntax" \
+    bash -n "$ROOT/linux-track-B/tools/check_drivers.sh"
+
 run_step "Track A host tests (plain + ASan/UBSan)" \
     bash -c "cd '$ROOT/kernel-track-A' && tools/run_host_tests.sh all"
 
