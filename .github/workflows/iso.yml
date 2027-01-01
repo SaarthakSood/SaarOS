@@ -44,7 +44,15 @@ jobs:
             echo "ISO did not reach a detectable Linux/systemd boot milestone" >&2
             exit 1
           fi
-          echo "BIOS boot smoke test reached Linux/systemd."
+          if ! grep -Eqi 'Started saaros-desktop\.service' iso-out/qemu-serial.log; then
+            echo "SaarOS desktop service did not report successful startup" >&2
+            exit 1
+          fi
+          if ! grep -Eqi 'Reached target graphical\.target' iso-out/qemu-serial.log; then
+            echo "System did not reach the graphical boot target" >&2
+            exit 1
+          fi
+          echo "BIOS boot smoke test reached graphical.target and started saaros-desktop.service."
       - uses: actions/upload-artifact@v4
         if: always()
         with:
