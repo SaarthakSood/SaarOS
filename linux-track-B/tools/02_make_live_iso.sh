@@ -24,18 +24,20 @@ cat > "$OUT/iso/boot/grub/grub.cfg" <<'G'
 set timeout=5
 set default=0
 menuentry "SaarOS Live (read-only, disks untouched)" {
-    linux /casper/vmlinuz boot=casper noprompt noresume init_on_alloc=1 init_on_free=1 slab_nomerge randomize_kstack_offset=on vsyscall=none console=tty0 console=ttyS0,115200
+    linux /casper/vmlinuz boot=casper noprompt noresume init_on_alloc=1 init_on_free=1 slab_nomerge randomize_kstack_offset=on vsyscall=none saaros.noshell console=tty0 console=ttyS0,115200
     initrd /casper/initrd
 }
 menuentry "SaarOS Live - Safe graphics (nomodeset)" {
-    linux /casper/vmlinuz boot=casper noprompt noresume init_on_alloc=1 init_on_free=1 slab_nomerge randomize_kstack_offset=on vsyscall=none nomodeset console=tty0 console=ttyS0,115200
+    linux /casper/vmlinuz boot=casper noprompt noresume init_on_alloc=1 init_on_free=1 slab_nomerge randomize_kstack_offset=on vsyscall=none saaros.noshell nomodeset console=tty0 console=ttyS0,115200
     initrd /casper/initrd
 }
 menuentry "SaarOS Live - Diagnostics (no desktop, text shell + saaros-diag)" {
-    linux /casper/vmlinuz boot=casper noprompt noresume init_on_alloc=1 init_on_free=1 slab_nomerge randomize_kstack_offset=on vsyscall=none saaros.nodesktop console=tty0 console=ttyS0,115200
+    linux /casper/vmlinuz boot=casper noprompt noresume init_on_alloc=1 init_on_free=1 slab_nomerge randomize_kstack_offset=on vsyscall=none saaros.noshell saaros.nodesktop console=tty0 console=ttyS0,115200
     initrd /casper/initrd
 }
 G
+# Release policy: no automatic tty2/serial root recovery shells in any ISO menu entry.
+[ "$(grep -c 'saaros.noshell' "$OUT/iso/boot/grub/grub.cfg")" -eq 3 ] || { echo "recovery shell policy missing from GRUB entries" >&2; exit 1; }
 # Ubuntu's signed grub has prefix /EFI/ubuntu baked in: it reads /EFI/ubuntu/grub.cfg from the device it booted from
 cat > "$OUT/stub.cfg" <<'G'
 search --set=root --file /.disk/info

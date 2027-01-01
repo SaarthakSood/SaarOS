@@ -1,5 +1,5 @@
 # SaarOS security model: what happens if malware (Trojan, worm, ransomware, spyware) runs
-Status: Implemented + unit tested where marked. **Nothing here was booted or attacked for real.** No antivirus is included.
+Status: Implemented + unit tested where marked. **Nothing here was booted or attacked for real.** HexoShield includes an on-demand ClamAV scanner; it is not real-time endpoint protection.
 
 ## Threat story (Track B live USB)
 A Trojan arrives as a downloaded file, a USB-stick file, a LibreOffice macro/document, or a malicious Wayland app. What can it do?
@@ -22,7 +22,7 @@ A Trojan arrives as a downloaded file, a USB-stick file, a LibreOffice macro/doc
 - No app sandbox yet: LibreOffice, Wayland apps and the desktop share one user. A malicious document opened in LibreOffice acts as `saaros`.
 - Integrity manifest sits in the same filesystem: root-level malware could rewrite it. It catches accidents, user-level tampering and sloppy malware, not a determined root attacker. Real protection is: no root path + read-only squashfs + Secure Boot.
 - Recovery shells (tty2/ttyS0) are root without password: **physical access = root**. That is a malware non-issue (needs a person at the keyboard) but matters for a lost laptop.
-- No malware scanner, no macro blocking, no download quarantine.
+- HexoShield provides an on-demand ClamAV scan, but automatic real-time protection, macro blocking and download quarantine are not implemented.
 - Track A (own kernel): apps run in ring 3 with a syscall boundary, crash isolation tests exist (selftest), but there is no permission/user model yet, so it has no real malware story.
 
 ## Brave browser (added)
@@ -48,7 +48,7 @@ A Trojan arrives as a downloaded file, a USB-stick file, a LibreOffice macro/doc
 - Not tested: real Flatpak install/run (no Flathub access here), flatpak under `NoNewPrivileges`, apps inside the SaarOS compositor (same Chromium/GTK caveats as Brave), catalog ids against Flathub (`tools/check_store_catalog.sh` exists, needs internet).
 
 ## Decisions (owner)
-Chosen by owner: 1 keep recovery shells, 2 warn only on integrity failure, 3+4 later (Office network block, per-app sandbox).
+Decision update (2026-12-31): default release boot disables tty2/ttyS0 recovery shells with `saaros.noshell`; explicit Diagnostics entry retains tty1 root access for bring-up. Integrity warning, Office network block and per-app sandbox remain later work.
 
 1. Recovery root shells on tty2/ttyS0 in the default boot entry: keep (easy bring-up) or off by default (`saaros.noshell` default).
 2. Integrity failure: warn only (current) or refuse to start the desktop (fail closed).
@@ -71,3 +71,7 @@ The catalogue is data from SaarOS App Store Studio (Base44). It is fetched at bu
 - Detected file: locked (chmod 000, as its owner). If running: that user's non-loopback output is rejected (`table inet hexoshield_lock`), then the process is killed. This also cuts the browser and other apps of that user. Cleared by reboot or `hexoshield-guard unlock` (root).
 - Limits: polling, not on-access blocking (short-lived malware can finish first); root malware is not contained; only scripts and binaries in the watched folders; does not use the window's exclusions or quarantine; clamd needs a lot of RAM (about 1 GB or more).
 - Tested: `tools/hexo_guard_test.sh` (network namespace, custom test signature). Not tested: booted SaarOS, clamd, official signatures, the desktop notification.
+
+
+## Update authenticity limitation (2026-12-31)
+The HexoShield updater currently downloads database-manifest.json and checks asset size + SHA-256 against hashes in that same GitHub release over HTTPS. This detects corruption/mismatched assets, but the manifest has no independently verified signature; a compromised release account could replace both manifest and assets. Do not describe this as signed-manifest verification. A release signing key and detached-signature verification (with the public key pinned in the client) are still required.

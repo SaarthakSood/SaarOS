@@ -146,3 +146,28 @@ Standing rule from now: remaining work is written in Rust wherever possible (C s
 - Version 0.9.4 -> 0.15.3; Glass context menu backing; Mines right-click flag.
 - Wallpaper persists across a restart (headless hosted run: frames identical). Settings picker itself not clicked.
 - Not done here: VM/ISO boot, QEMU disk tests, hardware tests.
+
+
+## 2026-12-31 ISO shell quoting correction
+- The first ISO attempt 52945057810 did not fail because of the final awk line. The actual parse error came from apostrophes around Signatures: Missing inside the outer single-quoted chroot bash -c script. Those apostrophes prematurely ended the script string, leaving the final awk double quote unmatched.
+- Corrected the warning text to remove those nested apostrophes; retained the required closing single quote after the final awk command.
+- Added CI bash -n validation for linux-track-B/tools/01_bootstrap.sh. The first CI run caught that my initial edit had removed the required closing quote; that was restored before this correction.
+- VM/real-hardware boot remains untested; do not treat the ISO as boot-verified.
+
+
+## 2026-12-31 recovery-shell release policy
+- All three generated GRUB entries now include saaros.noshell; the ISO builder checks that all three entries contain it. This disables automatic tty2 and serial root shells on release boots.
+- The explicit Diagnostics menu entry still provides the tty1 root shell via saaros.nodesktop. It is not the default boot path and is retained for bring-up; a stricter public release may remove that entry too.
+- Source change is not runtime-tested; ISO rebuild and boot verification are still required.
+
+
+## 2026-12-31 driver review
+- The ISO driver gate checks broad PCI Wi-Fi families but did not identify RTL8723DE specifically. Added explicit non-fatal reporting for module rtw88_8723de and firmware rtw88/rtw8723d_fw.bin. Missing optional hardware support is reported rather than silently treated as tested.
+- RTL8723DE module support is documented in Linux rtw88 source; actual availability in the selected Ubuntu HWE image and hardware operation remain unverified. See https://github.com/torvalds/linux/blob/master/drivers/net/wireless/realtek/rtw88/rtw8723de.c and https://cateee.net/lkddb/web-lkddb/RTW88_8723DE.html.
+
+
+## 2026-12-31 ISO driver-gate follow-up
+- ISO run 52953015520: rootfs bootstrap passed (including kernel 7.0.0-56 and Brave install); release gate passed; driver validation failed. Reported missing module names included xhci_pci, usb_storage, sdhci_pci, i2c_hid_acpi, hid_multitouch, intel_lpss_pci, virtio_gpu and audio modules; initrd checks also reported boot-critical modules missing.
+- Inspection found the checker matched underscore module names only, although Linux module filenames commonly use hyphens, and it did not accept modules built into the kernel. It also used echo | grep -q, causing broken-pipe warnings. Updated check_drivers.sh to normalize underscore/hyphen aliases, accept built-ins for initrd checks, and avoid the echo/grep pipe. CI now syntax-checks the ISO scripts and driver checker.
+- Corrected checker has not yet been exercised by a new ISO run. No ISO artifact or boot test is claimed.
+- HexoShield updater review: current updater verifies downloaded assets against size/SHA-256 values in a manifest fetched from the same GitHub release; the manifest itself is not independently signed. This is documented as an authenticity gap, not cryptographic signature verification.

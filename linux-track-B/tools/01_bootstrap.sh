@@ -32,7 +32,7 @@ DEBIAN_FRONTEND=noninteractive chroot "$R" bash -c '
   flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
   # HexoShield (built-in antivirus): ClamAV scanner + signature updater. The desktop runs clamscan as the unprivileged user; signatures are bundled now and refreshed by freshclam (root, needs network)
   apt-get install -y -q --no-install-recommends clamav clamav-freshclam clamav-daemon
-  freshclam --quiet || echo "WARNING: freshclam could not fetch signatures at build time; HexoShield will show 'Signatures: Missing' until the first update"
+  freshclam --quiet || echo "WARNING: freshclam could not fetch signatures at build time; HexoShield will show Signatures: Missing until the first update"
   # Brave browser from the official Brave apt repository (HTTPS; the key is fetched from Brave and apt verifies every package against it)
   apt-get install -y -q --no-install-recommends curl systemd-resolved polkitd
   curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg

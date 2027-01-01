@@ -1,6 +1,6 @@
-//! Signature updater: downloads ClamAV CVD databases from the project's GitHub release.
-//! It verifies each asset against database-manifest.json, stages all files, and swaps the database
-//! directory only after every size and SHA-256 check succeeds. No root privileges are needed.
+//! Database updater: downloads ClamAV CVD databases from the project's GitHub release.
+//! It checks each asset against database-manifest.json (size + SHA-256), stages all files, and swaps
+//! the database directory only after every check succeeds. The manifest is not independently signed.
 use crate::engine;
 use crate::sys::{self, notify};
 use std::fs::{self, File};
@@ -108,7 +108,7 @@ pub fn status() -> String {
     if !available() {
         "curl and sha256sum are required to download and verify updates.".into()
     } else {
-        "Downloads signed ClamAV databases from the HexoShield GitHub release.".into()
+        "Downloads ClamAV databases and checks size + SHA-256 against the GitHub release manifest.".into()
     }
 }
 
