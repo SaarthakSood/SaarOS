@@ -23,6 +23,7 @@ jobs:
       - name: BIOS boot smoke test in QEMU
         shell: bash
         run: |
+          sudo install -m 644 -o "$(id -u)" -g "$(id -g)" /dev/null iso-out/qemu-serial.log
           set +e
           timeout --signal=TERM 150s qemu-system-x86_64 \
             -machine accel=tcg -m 4096 -smp 2 \
